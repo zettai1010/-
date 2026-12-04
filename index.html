@@ -144,7 +144,7 @@
   .msg { margin-top: 10px; font-size: 0.88rem; font-weight: 700; min-height: 22px; }
 
   /* ==========================================
-     🎰 オリジナル 1/500 RUSH スロット（外枠オーラ演出・リール無彩色シンプル）
+     🎰 オリジナル 1/500 RUSH スロット（外枠オーラ演出・スロー回転対応）
      ========================================== */
   .slot-machine {
     position: relative;
@@ -526,7 +526,7 @@
     <button class="tab hidden" id="admin-tab-btn" style="color:var(--gold);" onclick="tab('admin', this)">👑 管理</button>
   </div>
 
-  <!-- 1. オリジナル 1/500 RUSH スロット（1〜9図柄・リール色なし） -->
+  <!-- 1. オリジナル 1/500 RUSH スロット（1〜9図柄・アツい時スロー回転） -->
   <div id="slot" class="panel">
     <div class="slot-machine aura-white" id="slot-machine">
       <div class="slot-top-bar">
@@ -814,7 +814,7 @@
   }
 
   // ==========================================
-  // 🎰 オリジナル 1/500 RUSH スロット（図柄 1〜9・無彩色シンプル）
+  // 🎰 オリジナル 1/500 RUSH スロット（図柄 1〜9・アツい時スロー回転）
   // ==========================================
   const NUM_SYMS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
   let slotState = "normal";
@@ -962,6 +962,8 @@
     const isHit = Math.random() < SLOT_HIT_PROB;
     const isReach = !isHit && Math.random() < 0.06;
     const aura = rollAuraColor(isHit, isReach);
+    const isHot = isHit || isReach || aura === "green" || aura === "pink" || aura === "red" || aura === "gold";
+    const isSuperHot = isHit || aura === "red" || aura === "gold";
 
     setMachineAura(aura);
     banner.style.color = AURA_LABELS[aura].color;
@@ -985,6 +987,7 @@
       }
     }
 
+    // オート中かつハズレのときは高速消化
     if (isAuto && !isHit) {
       const ivFast = setInterval(() => {
         ["sr1", "sr2", "sr3"].forEach(id => {
@@ -1006,18 +1009,29 @@
       return;
     }
 
+    // アツい時は回転速度をゆっくり（115ms間隔）にし、右リールを段階的に減速させる
     let r1Stop = false, r2Stop = false, r3Stop = false;
-    const iv = setInterval(() => {
-      if (!r1Stop) renderReelCell("sr1", NUM_SYMS[Math.floor(Math.random() * NUM_SYMS.length)], false);
-      if (!r2Stop) renderReelCell("sr2", NUM_SYMS[Math.floor(Math.random() * NUM_SYMS.length)], false);
-      if (!r3Stop) renderReelCell("sr3", NUM_SYMS[Math.floor(Math.random() * NUM_SYMS.length)], false);
-    }, 45);
+    let symIdx = Math.floor(Math.random() * NUM_SYMS.length);
+    const spinInterval = isHot ? 115 : 45;
 
+    const iv = setInterval(() => {
+      symIdx = (symIdx + 1) % NUM_SYMS.length;
+      if (!r1Stop) renderReelCell("sr1", NUM_SYMS[symIdx], false);
+      if (!r2Stop) renderReelCell("sr2", NUM_SYMS[(symIdx + 3) % NUM_SYMS.length], false);
+      if (!r3Stop) renderReelCell("sr3", NUM_SYMS[(symIdx + 6) % NUM_SYMS.length], false);
+    }, spinInterval);
+
+    const t1 = isHot ? 520 : 280;
+    const t2 = isHot ? 1050 : 540;
+    const t3 = isSuperHot ? 2650 : (isHot ? 2150 : 780);
+
+    // 1. 左リール停止
     setTimeout(() => {
       r1Stop = true;
       renderReelCell("sr1", target1, true);
-    }, 280);
+    }, t1);
 
+    // 2. 中リール停止（リーチ時は右リールをさらにスローコマ送り）
     setTimeout(() => {
       r2Stop = true;
       renderReelCell("sr2", target2, true);
@@ -1027,10 +1041,23 @@
           setMachineAura("gold");
         }
         banner.style.color = isHit ? "#fde047" : "#f472b6";
-        banner.innerText = `🔥 「${target1}」リーチ！！`;
-      }
-    }, 540);
+        banner.innerText = `🔥 「${target1}」リーチ！！（スロー演出中...）`;
 
+        // 右リールだけゆっくり1コマずつ進むスロー回転に切り替え
+        clearInterval(iv);
+        let slowIdx = (NUM_SYMS.indexOf(target3) + 5) % NUM_SYMS.length;
+        const slowIv = setInterval(() => {
+          if (r3Stop) {
+            clearInterval(slowIv);
+            return;
+          }
+          slowIdx = (slowIdx + 1) % NUM_SYMS.length;
+          renderReelCell("sr3", NUM_SYMS[slowIdx], false);
+        }, isSuperHot ? 210 : 175);
+      }
+    }, t2);
+
+    // 3. 右リール停止
     setTimeout(async () => {
       r3Stop = true;
       clearInterval(iv);
@@ -1056,7 +1083,7 @@
         banner.innerText = isReach ? `⚡ 「${target1}」リーチ！惜しくもハズレ` : "ハズレ（1回転 10万n）";
         setSlotUIState("normal");
       }
-    }, (isHit || isReach) ? 1150 : 780);
+    }, t3);
   }
 
   function judgeRushEntry() {
@@ -1074,7 +1101,7 @@
         renderReelCell(id, t % 2 === 0 ? "🔥" : "💀", false);
       });
       t++;
-    }, 70);
+    }, 85);
 
     setTimeout(() => {
       clearInterval(iv);
@@ -1099,7 +1126,7 @@
         msg.innerText = "💥 50%失敗... 通常モードに戻ります（1,500万n獲得）";
         setSlotUIState("normal");
       }
-    }, 900);
+    }, 1050);
   }
 
   function spinRushMode() {
@@ -1111,11 +1138,13 @@
     banner.style.color = "#fda4af";
     banner.innerText = "🔥 80%継続ジャッジ中...";
 
+    let idx = 0;
     const iv = setInterval(() => {
-      ["sr1", "sr2", "sr3"].forEach(id => {
-        renderReelCell(id, NUM_SYMS[Math.floor(Math.random() * NUM_SYMS.length)], false);
-      });
-    }, 45);
+      idx = (idx + 1) % NUM_SYMS.length;
+      renderReelCell("sr1", NUM_SYMS[idx], false);
+      renderReelCell("sr2", NUM_SYMS[(idx + 3) % NUM_SYMS.length], false);
+      renderReelCell("sr3", NUM_SYMS[(idx + 6) % NUM_SYMS.length], false);
+    }, 80);
 
     setTimeout(async () => {
       clearInterval(iv);
@@ -1145,7 +1174,7 @@
         msg.innerText = `🏁 RUSH終了（計 ${rushChain}連チャン・総獲得 ${rushTotalWin.toLocaleString()} n）！通常モードに戻ります`;
         setSlotUIState("normal");
       }
-    }, 750);
+    }, 950);
   }
 
   // ==========================================
@@ -1337,142 +1366,4 @@
     const payload = `━━━━━━━━━━━━━━\n**🎁 RPGガチャ景品 一括受取申請**\n👤 MCID: \`${me}\`\n${listText}\n━━━━━━━━━━━━━━`;
     const ok = await notifyDiscord(payload);
     if (ok) {
-      saveInventory({});
-      msg.style.color = "var(--green)";
-      msg.innerText = "✅ すべての獲得アイテムの受取申請を運営に送信しました！";
-    } else {
-      msg.style.color = "var(--gold)";
-      msg.innerText = "⚠️ Webhook URLが未設定か送信に失敗しました";
-    }
-  }
-
-  // 🏆 ランキング読み込み
-  async function loadRanking() {
-    const box = document.getElementById("rank-list");
-    box.innerHTML = "<div style='text-align:center; color:var(--muted); padding:16px;'>読み込み中...</div>";
-    try {
-      const { data, error } = await sb
-        .from("casino_users")
-        .select("mcid, balance")
-        .order("balance", { ascending: false })
-        .limit(20);
-
-      if (error) {
-        box.innerHTML = `<div style='color:var(--red); text-align:center; padding:12px;'>❌ DBエラー: ${error.message}</div>`;
-        return;
-      }
-      if (!data || data.length === 0) {
-        box.innerHTML = "<div style='color:var(--muted); text-align:center; padding:12px;'>登録プレイヤーがまだいません</div>";
-        return;
-      }
-
-      box.innerHTML = data.map((u, idx) => {
-        const rank = idx + 1;
-        let badge = `${rank}位`;
-        let cls = "rank-badge";
-        if (rank === 1) { badge = "🥇"; cls += " rank-1"; }
-        else if (rank === 2) { badge = "🥈"; cls += " rank-2"; }
-        else if (rank === 3) { badge = "🥉"; cls += " rank-3"; }
-
-        const isMe = u.mcid === me ? " me" : "";
-        return `
-          <div class="rank-item${isMe}">
-            <div class="rank-left">
-              <span class="${cls}">${badge}</span>
-              <span>${u.mcid}${u.mcid === me ? " <small style='color:var(--gold);'>(あなた)</small>" : ""}</span>
-            </div>
-            <div class="rank-bal">${Number(u.balance).toLocaleString()} n</div>
-          </div>
-        `;
-      }).join("");
-    } catch (e) {
-      box.innerHTML = `<div style='color:var(--red); text-align:center; padding:12px;'>❌ 通信エラー: ${e.message}</div>`;
-    }
-  }
-
-  async function loadAllUsers() {
-    const box = document.getElementById("adm-user-list");
-    box.innerHTML = "<div style='text-align:center; color:var(--muted); padding:10px;'>読み込み中...</div>";
-    try {
-      const { data, error } = await sb.from("casino_users").select("mcid, balance").order("balance", { ascending: false });
-      if (error) {
-        box.innerHTML = `<div style='color:var(--red); text-align:center;'>❌ DBエラー: ${error.message}</div>`;
-        return;
-      }
-      if (!data || data.length === 0) {
-        box.innerHTML = "<div style='color:var(--muted); text-align:center;'>ユーザーデータがありません</div>";
-        return;
-      }
-      box.innerHTML = data.map(u => `
-        <div class="user-row" onclick="document.getElementById('adm-target').value='${u.mcid}'">
-          <span>👤 <strong>${u.mcid}</strong></span>
-          <span style="color:var(--green);">${Number(u.balance).toLocaleString()} n</span>
-        </div>
-      `).join("");
-    } catch (e) {
-      box.innerHTML = `<div style='color:var(--red); text-align:center;'>❌ 通信エラー: ${e.message}</div>`;
-    }
-  }
-
-  async function adminAddBalance() {
-    const target = document.getElementById("adm-target").value.trim();
-    const diff = Number(document.getElementById("adm-amount").value);
-    const msg = document.getElementById("adm-msg");
-    if (!target || !diff) return;
-
-    const { data: u, error: selErr } = await sb.from("casino_users").select("balance").eq("mcid", target).maybeSingle();
-    if (selErr) { msg.style.color = "var(--red)"; msg.innerText = "通信エラー: " + selErr.message; return; }
-    if (!u) { msg.style.color = "var(--red)"; msg.innerText = "そのMCIDは見つかりません"; return; }
-
-    const next = Math.max(0, Number(u.balance) + diff);
-    await sb.from("casino_users").update({ balance: next }).eq("mcid", target);
-    msg.style.color = "var(--green)";
-    msg.innerText = `✅ ${target} の残高を ${next.toLocaleString()} n に更新しました`;
-    if (target === me) await refreshBalance();
-    await loadAllUsers();
-  }
-
-  async function notifyDiscord(text) {
-    if (!DISCORD_WEBHOOK_URL) return false;
-    try {
-      await fetch(DISCORD_WEBHOOK_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: text })
-      });
-      return true;
-    } catch (e) { return false; }
-  }
-
-  async function sendDepositNotice() {
-    const type = document.getElementById("req-type").value;
-    const amount = Number(document.getElementById("req-amount").value);
-    const msg = document.getElementById("req-msg");
-    const btn = document.getElementById("req-btn");
-
-    if (amount <= 0) return;
-    await refreshBalance();
-    if (type.includes("出金") && amount > myBalance) {
-      msg.style.color = "var(--red)";
-      msg.innerText = "残高不足です";
-      return;
-    }
-
-    btn.disabled = true;
-    const payload = `━━━━━━━━━━━━━━\n**${type}**\n👤 MCID: \`${me}\`\n💵 金額: **${amount.toLocaleString()} n**\n━━━━━━━━━━━━━━`;
-    const ok = await notifyDiscord(payload);
-    if (ok) {
-      if (type.includes("出金")) await updateCloudBalance(-amount);
-      msg.style.color = "var(--green)";
-      msg.innerText = "✅ 運営のDiscordに通知しました！";
-    } else {
-      msg.style.color = "var(--gold)";
-      msg.innerText = "⚠️ Webhook URLが未設定か送信に失敗しました";
-    }
-    btn.disabled = false;
-  }
-
-  if (me) startApp();
-</script>
-</body>
-</html>
+      save
