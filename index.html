@@ -144,31 +144,53 @@
   .msg { margin-top: 10px; font-size: 0.88rem; font-weight: 700; min-height: 22px; }
 
   /* ==========================================
-     🎰 オリジナル 1/500 RUSH スロット（1〜9図柄＆演出強化）
+     🎰 オリジナル 1/500 RUSH スロット（枠色変化演出：白・青・緑・ピンク・赤・金）
      ========================================== */
   .slot-machine {
     position: relative;
     background: linear-gradient(180deg, #131624 0%, #090b12 100%);
-    border: 2px solid var(--gold);
+    border: 3px solid #f8fafc;
     border-radius: 14px;
     padding: 14px 10px;
     margin-bottom: 12px;
-    box-shadow: 0 0 24px rgba(245, 185, 66, 0.15);
-    transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+    box-shadow: 0 0 18px rgba(248, 250, 252, 0.22);
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.25s;
   }
-  .slot-machine.sakibare {
+  /* 期待度別の枠色 */
+  .slot-machine.aura-white {
+    border-color: #f8fafc;
+    box-shadow: 0 0 18px rgba(248, 250, 252, 0.22);
+  }
+  .slot-machine.aura-blue {
+    border-color: #3b82f6;
+    box-shadow: 0 0 28px rgba(59, 130, 246, 0.75);
+  }
+  .slot-machine.aura-green {
+    border-color: #10b981;
+    box-shadow: 0 0 30px rgba(16, 185, 129, 0.8);
+  }
+  .slot-machine.aura-pink {
+    border-color: #ec4899;
+    box-shadow: 0 0 34px rgba(236, 72, 153, 0.85);
+  }
+  .slot-machine.aura-red {
     border-color: #ef4444;
-    box-shadow: 0 0 36px rgba(239, 68, 68, 0.75);
+    box-shadow: 0 0 38px rgba(239, 68, 68, 0.92);
   }
+  .slot-machine.aura-gold {
+    border-color: #facc15;
+    box-shadow: 0 0 44px rgba(250, 204, 21, 0.98), inset 0 0 20px rgba(250, 204, 21, 0.25);
+  }
+
   .slot-machine.rush-mode {
     background: linear-gradient(180deg, #3b0712 0%, #140509 100%);
     border-color: #f43f5e;
-    box-shadow: 0 0 34px rgba(244, 63, 94, 0.6);
+    box-shadow: 0 0 34px rgba(244, 63, 94, 0.65);
   }
   .slot-machine.chance-mode {
     background: linear-gradient(180deg, #2e1065 0%, #0f0722 100%);
     border-color: var(--purple);
-    box-shadow: 0 0 30px rgba(168, 85, 247, 0.55);
+    box-shadow: 0 0 30px rgba(168, 85, 247, 0.6);
   }
 
   .slot-top-bar {
@@ -199,29 +221,6 @@
     from { transform: scale(1); }
     to { transform: scale(1.07); }
   }
-
-  /* 保留ドット表示 */
-  .reserve-bar {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 8px;
-    font-size: 0.72rem;
-    color: var(--muted);
-  }
-  .res-dot {
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    background: #1e293b;
-    border: 1px solid #475569;
-    transition: all 0.2s;
-  }
-  .res-dot.blue { background: #3b82f6; box-shadow: 0 0 8px #3b82f6; border-color: #93c5fd; }
-  .res-dot.purple { background: #a855f7; box-shadow: 0 0 10px #a855f7; border-color: #e9d5ff; }
-  .res-dot.red { background: #ef4444; box-shadow: 0 0 12px #ef4444; border-color: #fca5a5; }
-  .res-dot.gold { background: #f59e0b; box-shadow: 0 0 14px #fbbf24; border-color: #fef08a; }
 
   .slot-lcd {
     position: relative;
@@ -283,40 +282,6 @@
   }
   .num-icon {
     font-size: 2.8rem;
-  }
-
-  /* PUSH演出オーバーレイ */
-  .push-overlay {
-    position: absolute;
-    inset: 0;
-    background: rgba(5, 7, 12, 0.88);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    z-index: 15;
-    animation: fadeIn 0.15s ease-out;
-  }
-  @keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-  .push-circle-btn {
-    width: 96px;
-    height: 96px;
-    border-radius: 50%;
-    border: 4px solid #fff;
-    background: radial-gradient(circle, #ef4444 0%, #991b1b 100%);
-    color: #fff;
-    font-weight: 900;
-    font-size: 1.25rem;
-    cursor: pointer;
-    box-shadow: 0 0 28px rgba(239, 68, 68, 0.95);
-    animation: pushPulse 0.45s infinite alternate;
-  }
-  @keyframes pushPulse {
-    from { transform: scale(0.95); }
-    to { transform: scale(1.1); }
   }
 
   .rush-stats-row {
@@ -582,20 +547,12 @@
     <button class="tab hidden" id="admin-tab-btn" style="color:var(--gold);" onclick="tab('admin', this)">👑 管理</button>
   </div>
 
-  <!-- 1. オリジナル 1/500 RUSH スロット（1〜9図柄＆演出付き） -->
+  <!-- 1. オリジナル 1/500 RUSH スロット（1〜9図柄＆枠色演出） -->
   <div id="slot" class="panel">
-    <div class="slot-machine" id="slot-machine">
+    <div class="slot-machine aura-white" id="slot-machine">
       <div class="slot-top-bar">
         <span class="mode-badge" id="slot-mode-badge">通常モード (1/500)</span>
         <span>総回転: <strong id="slot-spins" style="color:#fff;">0</strong> 回転</span>
-      </div>
-
-      <div class="reserve-bar">
-        <span>保留:</span>
-        <div class="res-dot" id="res-0"></div>
-        <div class="res-dot" id="res-1"></div>
-        <div class="res-dot" id="res-2"></div>
-        <div class="res-dot" id="res-3"></div>
       </div>
 
       <div class="slot-lcd">
@@ -608,12 +565,6 @@
         <div class="rush-stats-row hidden" id="rush-stats">
           <span>🔥 継続数: <strong id="rush-chain" style="color:#fda4af;">1連</strong></span>
           <span>💰 累計獲得: <strong id="rush-total-win" style="color:var(--gold);">0 n</strong></span>
-        </div>
-
-        <!-- 激アツ PUSH 演出オーバーレイ -->
-        <div class="push-overlay hidden" id="push-overlay">
-          <div style="font-weight:900; color:#fde047; font-size:0.95rem; margin-bottom:10px; text-shadow:0 0 10px #ef4444;" id="push-title">🔥 激アツ！！ボタンを押せ！！</div>
-          <button class="push-circle-btn" onclick="resolvePushEvent()">PUSH</button>
         </div>
       </div>
 
@@ -641,9 +592,9 @@
 
     <div class="spec-box">
       <div>🎰 <strong>機種スペック（1回転 100,000 n / 図柄 1〜9）</strong></div>
+      <div>・外枠期待度：<strong>白</strong>(通常) ＜ <strong style="color:#60a5fa;">青</strong> ＜ <strong style="color:#34d399;">緑</strong> ＜ <strong style="color:#f472b6;">ピンク</strong> ＜ <strong style="color:#f87171;">赤</strong> ＜ <strong style="color:#facc15;">金</strong>(濃厚)</div>
       <div>・初当たり確率：<strong>1 / 500</strong>（初当たり出玉：<strong>1,500万 n</strong>）</div>
-      <div>・RUSH突入率：<strong>50%</strong>（初当たり消化後に突入ジャッジ）</div>
-      <div>・RUSH継続率：<strong>80%</strong>（継続ごとに <strong>2,000万 n</strong> 獲得 / 回転無料）</div>
+      <div>・RUSH突入率：<strong>50%</strong> ／ 継続率：<strong>80%</strong>（継続ごとに <strong>2,000万 n</strong>）</div>
     </div>
 
     <div class="msg" id="slot-msg"></div>
@@ -724,7 +675,6 @@
   const SLOT_RUSH_KEEP     = 0.80;
   const SLOT_RUSH_PAYOUT   = 20000000;
 
-  // 久遠のマリッジリング単体ガチャ（平均8億nで1個当選＝0.0125%）
   const GACHA_POOLS = [
     {
       id: "ring",
@@ -885,16 +835,14 @@
   }
 
   // ==========================================
-  // 🎰 オリジナル 1/500 RUSH スロット（図柄 1〜9 ＋ 演出ロジック）
+  // 🎰 オリジナル 1/500 RUSH スロット（図柄 1〜9 ＋ 枠色演出ロジック）
   // ==========================================
   const NUM_SYMS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
-  let slotState = "normal"; // "normal" | "spinning" | "push" | "judge" | "rush"
+  let slotState = "normal"; // "normal" | "spinning" | "judge" | "rush"
   let totalSpins = 0;
   let autoRemaining = 0;
   let rushChain = 0;
   let rushTotalWin = 0;
-  let pendingPushIsHit = false;
-  let pendingReachNum = "7";
 
   function renderReelCell(id, val, stopped = false) {
     const el = document.getElementById(id);
@@ -910,20 +858,46 @@
     }
   }
 
-  function updateReserveDots(isHit, isReach) {
-    const colors = ["blue", "blue", "purple", "red"];
-    for (let i = 0; i < 4; i++) {
-      const dot = document.getElementById(`res-${i}`);
-      dot.className = "res-dot";
-      if (i === 0) {
-        if (isHit) dot.classList.add("gold");
-        else if (isReach) dot.classList.add("red");
-        else if (Math.random() < 0.25) dot.classList.add("blue");
-      } else if (Math.random() < 0.35) {
-        dot.classList.add(colors[Math.floor(Math.random() * 2)]);
-      }
-    }
+  // 枠色セット: "white" | "blue" | "green" | "pink" | "red" | "gold"
+  function setMachineAura(color) {
+    const machine = document.getElementById("slot-machine");
+    machine.classList.remove("aura-white", "aura-blue", "aura-green", "aura-pink", "aura-red", "aura-gold");
+    machine.classList.add(`aura-${color}`);
   }
+
+  // 大当たり・リーチ・ハズレに応じて枠色（白・青・緑・ピンク・赤・金）を抽選
+  function rollAuraColor(isHit, isReach) {
+    const r = Math.random() * 100;
+    if (isHit) {
+      // 大当たり時：金(45%), 赤(30%), ピンク(15%), 緑(7%), 青(3%)
+      if (r < 45) return "gold";
+      if (r < 75) return "red";
+      if (r < 90) return "pink";
+      if (r < 97) return "green";
+      return "blue";
+    }
+    if (isReach) {
+      // リーチハズレ時：赤(10%), ピンク(25%), 緑(40%), 青(25%)
+      if (r < 10) return "red";
+      if (r < 35) return "pink";
+      if (r < 75) return "green";
+      return "blue";
+    }
+    // 通常ハズレ時：ほとんど白(88%)、たまに青(9%)・緑(2.5%)・ピンク(0.5%)
+    if (r < 88) return "white";
+    if (r < 97) return "blue";
+    if (r < 99.5) return "green";
+    return "pink";
+  }
+
+  const AURA_LABELS = {
+    white: { text: "回転中...", color: "#f8fafc" },
+    blue:  { text: "🟦 青オーラ発光！チャンス！", color: "#60a5fa" },
+    green: { text: "🟩 緑オーラ発光！リーチ期待度UP！", color: "#34d399" },
+    pink:  { text: "🩷 ピンクオーラ発光！アツい！！", color: "#f472b6" },
+    red:   { text: "🟥 赤オーラ発光！激アツ！！", color: "#f87171" },
+    gold:  { text: "🟨 金オーラ発光！！超激アツ！！", color: "#fde047" }
+  };
 
   function setSlotUIState(state) {
     slotState = state;
@@ -940,7 +914,7 @@
     rushCtrl.classList.add("hidden");
     rushStats.classList.add("hidden");
 
-    if (state === "normal" || state === "spinning" || state === "push") {
+    if (state === "normal" || state === "spinning") {
       badge.innerText = "通常モード (1/500)";
       normCtrl.classList.remove("hidden");
       const busy = state !== "normal" || autoRemaining > 0;
@@ -995,7 +969,6 @@
     if (slotState !== "normal") return;
     const msg = document.getElementById("slot-msg");
     const banner = document.getElementById("slot-banner");
-    const machine = document.getElementById("slot-machine");
 
     await refreshBalance();
     if (myBalance < SLOT_SPIN_COST) {
@@ -1016,22 +989,14 @@
 
     setSlotUIState("spinning");
     msg.innerText = "";
-    machine.classList.remove("sakibare");
 
     const isHit = Math.random() < SLOT_HIT_PROB;
-    const isReach = !isHit && Math.random() < 0.06; // 6%でリーチ演出
-    const hasSakibare = isHit ? (Math.random() < 0.85) : (isReach && Math.random() < 0.25);
+    const isReach = !isHit && Math.random() < 0.06;
+    const aura = rollAuraColor(isHit, isReach);
 
-    updateReserveDots(isHit, isReach);
-
-    if (hasSakibare) {
-      machine.classList.add("sakibare");
-      banner.style.color = "#f87171";
-      banner.innerText = "🚨 先バレ発生！！ 赤フラッシュ！！";
-    } else {
-      banner.style.color = "var(--gold)";
-      banner.innerText = "回転中...";
-    }
+    setMachineAura(aura);
+    banner.style.color = AURA_LABELS[aura].color;
+    banner.innerText = AURA_LABELS[aura].text;
 
     // 出目決定（1〜9）
     let target1, target2, target3;
@@ -1062,7 +1027,7 @@
 
       setTimeout(() => {
         clearInterval(ivFast);
-        machine.classList.remove("sakibare");
+        setMachineAura("white");
         renderReelCell("sr1", target1, true);
         renderReelCell("sr2", target2, true);
         renderReelCell("sr3", target3, true);
@@ -1074,7 +1039,7 @@
       return;
     }
 
-    // 通常演出：左→中→右と順番に停止
+    // 通常演出：左→中→右と順番に停止（カットインなし）
     let r1Stop = false, r2Stop = false, r3Stop = false;
     const iv = setInterval(() => {
       if (!r1Stop) renderReelCell("sr1", NUM_SYMS[Math.floor(Math.random() * NUM_SYMS.length)], false);
@@ -1088,79 +1053,47 @@
       renderReelCell("sr1", target1, true);
     }, 280);
 
-    // 2. 中リール停止
+    // 2. 中リール停止（リーチ時はさらに枠色が昇格することも）
     setTimeout(() => {
       r2Stop = true;
       renderReelCell("sr2", target2, true);
 
       if (isHit || isReach) {
-        banner.style.color = "#f43f5e";
-        banner.innerText = `🔥 「${target1}」リーチ！！ 激アツ展開！！`;
+        if (isHit && (aura === "blue" || aura === "green")) {
+          setMachineAura("gold");
+        }
+        banner.style.color = isHit ? "#fde047" : "#f472b6";
+        banner.innerText = `🔥 「${target1}」リーチ！！`;
       }
     }, 540);
 
-    // 3. 右リール停止（リーチ時はスローコマ送り＆PUSH演出へ）
-    if (isHit || (isReach && Math.random() < 0.45)) {
-      // 激アツPUSH演出を発動！
-      setTimeout(() => {
-        clearInterval(iv);
+    // 3. 右リール停止
+    setTimeout(async () => {
+      r3Stop = true;
+      clearInterval(iv);
+      renderReelCell("sr3", target3, true);
+
+      if (isHit) {
         autoRemaining = 0;
         updateAutoButtons();
-        pendingPushIsHit = isHit;
-        pendingReachNum = target1;
-        document.getElementById("push-title").innerText = isHit
-          ? "🔥 777 大当たり濃厚！？ PUSHを押せ！！"
-          : `⚡ 「${target1}」リーチ！運命のPUSH！！`;
-        document.getElementById("push-overlay").classList.remove("hidden");
-        setSlotUIState("push");
-      }, 950);
-    } else {
-      setTimeout(() => {
-        r3Stop = true;
-        clearInterval(iv);
-        machine.classList.remove("sakibare");
-        renderReelCell("sr3", target3, true);
+        setMachineAura("gold");
+
+        await updateCloudBalance(SLOT_FIRST_PAYOUT);
+        rushChain = 1;
+        rushTotalWin = SLOT_FIRST_PAYOUT;
+
+        banner.style.color = "#fde047";
+        banner.innerText = `🎊 「7・7・7」大当たり！！ +${SLOT_FIRST_PAYOUT.toLocaleString()} n 獲得！`;
+        msg.style.color = "var(--green)";
+        msg.innerText = `🎉 1/500 突破！初当たり ${SLOT_FIRST_PAYOUT.toLocaleString()} n 獲得！続いて50% RUSH突入ジャッジ！`;
+        setSlotUIState("judge");
+      } else {
+        setMachineAura("white");
         banner.style.color = isReach ? "#c084fc" : "var(--muted)";
-        banner.innerText = isReach ? `⚡ 「${target1}」テンパイ！惜しくもハズレ` : "ハズレ（1回転 10万n）";
+        banner.innerText = isReach ? `⚡ 「${target1}」リーチ！惜しくもハズレ` : "ハズレ（1回転 10万n）";
         setSlotUIState("normal");
-      }, isReach ? 1100 : 780);
-    }
-  }
-
-  // PUSHボタン押下時の解決処理
-  async function resolvePushEvent() {
-    if (slotState !== "push") return;
-    document.getElementById("push-overlay").classList.add("hidden");
-    const machine = document.getElementById("slot-machine");
-    const banner = document.getElementById("slot-banner");
-    const msg = document.getElementById("slot-msg");
-    machine.classList.remove("sakibare");
-
-    if (pendingPushIsHit) {
-      renderReelCell("sr1", "7", true);
-      renderReelCell("sr2", "7", true);
-      renderReelCell("sr3", "7", true);
-
-      await updateCloudBalance(SLOT_FIRST_PAYOUT);
-      rushChain = 1;
-      rushTotalWin = SLOT_FIRST_PAYOUT;
-
-      banner.style.color = "#fde047";
-      banner.innerText = `🎊 「7・7・7」大当たり！！ +${SLOT_FIRST_PAYOUT.toLocaleString()} n 獲得！`;
-      msg.style.color = "var(--green)";
-      msg.innerText = `🎉 1/500 突破！初当たり ${SLOT_FIRST_PAYOUT.toLocaleString()} n 獲得！続いて50% RUSH突入ジャッジ！`;
-      setSlotUIState("judge");
-    } else {
-      let missNum;
-      do {
-        missNum = NUM_SYMS[Math.floor(Math.random() * NUM_SYMS.length)];
-      } while (missNum === pendingReachNum);
-      renderReelCell("sr3", missNum, true);
-
-      banner.style.color = "var(--muted)";
-      banner.innerText = `💥 惜しい！！「${pendingReachNum}」揃わずハズレ...`;
-      setSlotUIState("normal");
-    }
+      }
+    }, (isHit || isReach) ? 1150 : 780);
   }
 
   // 初当たり後の50% RUSH突入ジャッジ
@@ -1194,6 +1127,7 @@
         msg.innerText = "🔥 RUSH突入おめでとう！80%継続で1回ごとに2,000万n獲得！";
         setSlotUIState("rush");
       } else {
+        setMachineAura("white");
         renderReelCell("sr1", "4", true);
         renderReelCell("sr2", "2", true);
         renderReelCell("sr3", "6", true);
@@ -1240,6 +1174,7 @@
         msg.innerText = `🔥 RUSH継続（${rushChain}連）！ +${SLOT_RUSH_PAYOUT.toLocaleString()} n 獲得！`;
         setSlotUIState("rush");
       } else {
+        setMachineAura("white");
         renderReelCell("sr1", "2", true);
         renderReelCell("sr2", "4", true);
         renderReelCell("sr3", "8", true);
