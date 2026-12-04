@@ -144,7 +144,7 @@
   .msg { margin-top: 10px; font-size: 0.88rem; font-weight: 700; min-height: 22px; }
 
   /* ==========================================
-     🎰 オリジナル 1/500 RUSH スロット（枠色変化演出：白・青・緑・ピンク・赤・金）
+     🎰 オリジナル 1/500 RUSH スロット（外枠オーラ演出・リール無彩色シンプル）
      ========================================== */
   .slot-machine {
     position: relative;
@@ -156,7 +156,6 @@
     box-shadow: 0 0 18px rgba(248, 250, 252, 0.22);
     transition: border-color 0.2s, box-shadow 0.2s, background 0.25s;
   }
-  /* 期待度別の枠色 */
   .slot-machine.aura-white {
     border-color: #f8fafc;
     box-shadow: 0 0 18px rgba(248, 250, 252, 0.22);
@@ -251,6 +250,7 @@
     background: linear-gradient(180deg, #1b1f30 0%, #0b0d16 50%, #1b1f30 100%);
     border: 2px solid #334155;
     border-radius: 10px;
+    color: #f8fafc;
     font-size: 3.4rem;
     font-weight: 900;
     font-family: "Arial Black", Impact, sans-serif;
@@ -258,31 +258,10 @@
     align-items: center;
     justify-content: center;
     box-shadow: inset 0 0 14px rgba(0,0,0,0.9);
-    transition: transform 0.12s, border-color 0.2s;
+    transition: transform 0.12s;
   }
   .s-reel.stopped { transform: scale(1.03); }
-
-  /* 図柄1〜9の色分け */
-  .num-even {
-    color: #38bdf8;
-    text-shadow: 0 0 12px rgba(56, 189, 248, 0.7);
-    border-color: #0284c7;
-  }
-  .num-odd {
-    color: #f87171;
-    text-shadow: 0 0 12px rgba(248, 113, 113, 0.75);
-    border-color: #dc2626;
-  }
-  .num-seven {
-    color: #fde047;
-    background: linear-gradient(180deg, #451a03 0%, #1c0a00 50%, #451a03 100%);
-    text-shadow: 0 0 18px rgba(250, 204, 21, 0.95), 0 0 30px rgba(244, 63, 94, 0.8);
-    border-color: #facc15;
-    box-shadow: 0 0 18px rgba(250, 204, 21, 0.5);
-  }
-  .num-icon {
-    font-size: 2.8rem;
-  }
+  .num-icon { font-size: 2.8rem; }
 
   .rush-stats-row {
     display: flex;
@@ -547,7 +526,7 @@
     <button class="tab hidden" id="admin-tab-btn" style="color:var(--gold);" onclick="tab('admin', this)">👑 管理</button>
   </div>
 
-  <!-- 1. オリジナル 1/500 RUSH スロット（1〜9図柄＆枠色演出） -->
+  <!-- 1. オリジナル 1/500 RUSH スロット（1〜9図柄・リール色なし） -->
   <div id="slot" class="panel">
     <div class="slot-machine aura-white" id="slot-machine">
       <div class="slot-top-bar">
@@ -558,9 +537,9 @@
       <div class="slot-lcd">
         <div class="lcd-banner" id="slot-banner">1回転 10万n ｜ 大当たり確率 1/500</div>
         <div class="slot-reels">
-          <div class="s-reel num-odd" id="sr1">1</div>
-          <div class="s-reel num-seven" id="sr2">7</div>
-          <div class="s-reel num-odd" id="sr3">9</div>
+          <div class="s-reel" id="sr1">1</div>
+          <div class="s-reel" id="sr2">7</div>
+          <div class="s-reel" id="sr3">9</div>
         </div>
         <div class="rush-stats-row hidden" id="rush-stats">
           <span>🔥 継続数: <strong id="rush-chain" style="color:#fda4af;">1連</strong></span>
@@ -835,10 +814,10 @@
   }
 
   // ==========================================
-  // 🎰 オリジナル 1/500 RUSH スロット（図柄 1〜9 ＋ 枠色演出ロジック）
+  // 🎰 オリジナル 1/500 RUSH スロット（図柄 1〜9・無彩色シンプル）
   // ==========================================
   const NUM_SYMS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
-  let slotState = "normal"; // "normal" | "spinning" | "judge" | "rush"
+  let slotState = "normal";
   let totalSpins = 0;
   let autoRemaining = 0;
   let rushChain = 0;
@@ -848,28 +827,20 @@
     const el = document.getElementById(id);
     el.innerText = val;
     el.className = "s-reel" + (stopped ? " stopped" : "");
-    const n = Number(val);
-    if (!isNaN(n)) {
-      if (n === 7) el.classList.add("num-seven");
-      else if (n % 2 === 1) el.classList.add("num-odd");
-      else el.classList.add("num-even");
-    } else {
+    if (isNaN(Number(val))) {
       el.classList.add("num-icon");
     }
   }
 
-  // 枠色セット: "white" | "blue" | "green" | "pink" | "red" | "gold"
   function setMachineAura(color) {
     const machine = document.getElementById("slot-machine");
     machine.classList.remove("aura-white", "aura-blue", "aura-green", "aura-pink", "aura-red", "aura-gold");
     machine.classList.add(`aura-${color}`);
   }
 
-  // 大当たり・リーチ・ハズレに応じて枠色（白・青・緑・ピンク・赤・金）を抽選
   function rollAuraColor(isHit, isReach) {
     const r = Math.random() * 100;
     if (isHit) {
-      // 大当たり時：金(45%), 赤(30%), ピンク(15%), 緑(7%), 青(3%)
       if (r < 45) return "gold";
       if (r < 75) return "red";
       if (r < 90) return "pink";
@@ -877,13 +848,11 @@
       return "blue";
     }
     if (isReach) {
-      // リーチハズレ時：赤(10%), ピンク(25%), 緑(40%), 青(25%)
       if (r < 10) return "red";
       if (r < 35) return "pink";
       if (r < 75) return "green";
       return "blue";
     }
-    // 通常ハズレ時：ほとんど白(88%)、たまに青(9%)・緑(2.5%)・ピンク(0.5%)
     if (r < 88) return "white";
     if (r < 97) return "blue";
     if (r < 99.5) return "green";
@@ -998,7 +967,6 @@
     banner.style.color = AURA_LABELS[aura].color;
     banner.innerText = AURA_LABELS[aura].text;
 
-    // 出目決定（1〜9）
     let target1, target2, target3;
     if (isHit) {
       target1 = "7"; target2 = "7"; target3 = "7";
@@ -1017,7 +985,6 @@
       }
     }
 
-    // オート中かつハズレのときは高速消化
     if (isAuto && !isHit) {
       const ivFast = setInterval(() => {
         ["sr1", "sr2", "sr3"].forEach(id => {
@@ -1039,7 +1006,6 @@
       return;
     }
 
-    // 通常演出：左→中→右と順番に停止（カットインなし）
     let r1Stop = false, r2Stop = false, r3Stop = false;
     const iv = setInterval(() => {
       if (!r1Stop) renderReelCell("sr1", NUM_SYMS[Math.floor(Math.random() * NUM_SYMS.length)], false);
@@ -1047,13 +1013,11 @@
       if (!r3Stop) renderReelCell("sr3", NUM_SYMS[Math.floor(Math.random() * NUM_SYMS.length)], false);
     }, 45);
 
-    // 1. 左リール停止
     setTimeout(() => {
       r1Stop = true;
       renderReelCell("sr1", target1, true);
     }, 280);
 
-    // 2. 中リール停止（リーチ時はさらに枠色が昇格することも）
     setTimeout(() => {
       r2Stop = true;
       renderReelCell("sr2", target2, true);
@@ -1067,7 +1031,6 @@
       }
     }, 540);
 
-    // 3. 右リール停止
     setTimeout(async () => {
       r3Stop = true;
       clearInterval(iv);
@@ -1096,7 +1059,6 @@
     }, (isHit || isReach) ? 1150 : 780);
   }
 
-  // 初当たり後の50% RUSH突入ジャッジ
   function judgeRushEntry() {
     if (slotState !== "judge") return;
     const btn = document.getElementById("slot-judge-btn");
@@ -1140,7 +1102,6 @@
     }, 900);
   }
 
-  // 80%継続 RUSHモード回転
   function spinRushMode() {
     if (slotState !== "rush") return;
     const btn = document.getElementById("slot-rush-btn");
