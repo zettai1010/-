@@ -144,8 +144,13 @@
   .msg { margin-top: 10px; font-size: 0.88rem; font-weight: 700; min-height: 22px; }
 
   /* ==========================================
-     🎰 オリジナル 1/500 RUSH スロット（外枠オーラ演出・スロー回転対応）
+     🎰 オリジナル 1/500 RUSH スロット（外枠オーラ発光演出：白・青・緑・ピンク・赤・金）
      ========================================== */
+  @keyframes auraPulse {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.18); }
+  }
+
   .slot-machine {
     position: relative;
     background: linear-gradient(180deg, #131624 0%, #090b12 100%);
@@ -162,23 +167,28 @@
   }
   .slot-machine.aura-blue {
     border-color: #3b82f6;
-    box-shadow: 0 0 28px rgba(59, 130, 246, 0.75);
+    box-shadow: 0 0 32px rgba(59, 130, 246, 0.85), inset 0 0 18px rgba(59, 130, 246, 0.22);
+    animation: auraPulse 0.9s infinite;
   }
   .slot-machine.aura-green {
     border-color: #10b981;
-    box-shadow: 0 0 30px rgba(16, 185, 129, 0.8);
+    box-shadow: 0 0 34px rgba(16, 185, 129, 0.88), inset 0 0 20px rgba(16, 185, 129, 0.24);
+    animation: auraPulse 0.8s infinite;
   }
   .slot-machine.aura-pink {
     border-color: #ec4899;
-    box-shadow: 0 0 34px rgba(236, 72, 153, 0.85);
+    box-shadow: 0 0 38px rgba(236, 72, 153, 0.92), inset 0 0 22px rgba(236, 72, 153, 0.26);
+    animation: auraPulse 0.7s infinite;
   }
   .slot-machine.aura-red {
     border-color: #ef4444;
-    box-shadow: 0 0 38px rgba(239, 68, 68, 0.92);
+    box-shadow: 0 0 42px rgba(239, 68, 68, 0.96), inset 0 0 24px rgba(239, 68, 68, 0.3);
+    animation: auraPulse 0.55s infinite;
   }
   .slot-machine.aura-gold {
     border-color: #facc15;
-    box-shadow: 0 0 44px rgba(250, 204, 21, 0.98), inset 0 0 20px rgba(250, 204, 21, 0.25);
+    box-shadow: 0 0 48px rgba(250, 204, 21, 1), inset 0 0 28px rgba(250, 204, 21, 0.35);
+    animation: auraPulse 0.45s infinite;
   }
 
   .slot-machine.rush-mode {
@@ -526,7 +536,7 @@
     <button class="tab hidden" id="admin-tab-btn" style="color:var(--gold);" onclick="tab('admin', this)">👑 管理</button>
   </div>
 
-  <!-- 1. オリジナル 1/500 RUSH スロット（1〜9図柄・アツい時スロー回転） -->
+  <!-- 1. オリジナル 1/500 RUSH スロット（青発光〜金発光までスロー演出対応） -->
   <div id="slot" class="panel">
     <div class="slot-machine aura-white" id="slot-machine">
       <div class="slot-top-bar">
@@ -814,7 +824,7 @@
   }
 
   // ==========================================
-  // 🎰 オリジナル 1/500 RUSH スロット（図柄 1〜9・アツい時スロー回転）
+  // 🎰 オリジナル 1/500 RUSH スロット（青発光〜金発光までスロー演出対応）
   // ==========================================
   const NUM_SYMS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
   let slotState = "normal";
@@ -841,31 +851,32 @@
   function rollAuraColor(isHit, isReach) {
     const r = Math.random() * 100;
     if (isHit) {
-      if (r < 45) return "gold";
-      if (r < 75) return "red";
-      if (r < 90) return "pink";
-      if (r < 97) return "green";
+      if (r < 40) return "gold";
+      if (r < 70) return "red";
+      if (r < 85) return "pink";
+      if (r < 93) return "green";
       return "blue";
     }
     if (isReach) {
       if (r < 10) return "red";
-      if (r < 35) return "pink";
-      if (r < 75) return "green";
+      if (r < 30) return "pink";
+      if (r < 65) return "green";
       return "blue";
     }
-    if (r < 88) return "white";
-    if (r < 97) return "blue";
-    if (r < 99.5) return "green";
+    // 通常回転でも約16%で青発光などが発生してスロー演出が楽しめる
+    if (r < 82) return "white";
+    if (r < 94) return "blue";
+    if (r < 98.5) return "green";
     return "pink";
   }
 
   const AURA_LABELS = {
     white: { text: "回転中...", color: "#f8fafc" },
-    blue:  { text: "🟦 青オーラ発光！チャンス！", color: "#60a5fa" },
-    green: { text: "🟩 緑オーラ発光！リーチ期待度UP！", color: "#34d399" },
-    pink:  { text: "🩷 ピンクオーラ発光！アツい！！", color: "#f472b6" },
-    red:   { text: "🟥 赤オーラ発光！激アツ！！", color: "#f87171" },
-    gold:  { text: "🟨 金オーラ発光！！超激アツ！！", color: "#fde047" }
+    blue:  { text: "🟦 青発光！チャンス到来！", color: "#60a5fa" },
+    green: { text: "🟩 緑発光！リーチ期待度UP！", color: "#34d399" },
+    pink:  { text: "🩷 ピンク発光！アツい展開！！", color: "#f472b6" },
+    red:   { text: "🟥 赤発光！激アツ！！", color: "#f87171" },
+    gold:  { text: "🟨 金発光！！超激アツ！！", color: "#fde047" }
   };
 
   function setSlotUIState(state) {
@@ -960,10 +971,11 @@
     msg.innerText = "";
 
     const isHit = Math.random() < SLOT_HIT_PROB;
-    const isReach = !isHit && Math.random() < 0.06;
+    const isReach = !isHit && Math.random() < 0.08;
     const aura = rollAuraColor(isHit, isReach);
-    const isHot = isHit || isReach || aura === "green" || aura === "pink" || aura === "red" || aura === "gold";
-    const isSuperHot = isHit || aura === "red" || aura === "gold";
+    // 青発光以上ならすべてスロー演出の対象にする
+    const isHot = isHit || isReach || aura !== "white";
+    const isSuperHot = isHit || aura === "pink" || aura === "red" || aura === "gold";
 
     setMachineAura(aura);
     banner.style.color = AURA_LABELS[aura].color;
@@ -987,6 +999,7 @@
       }
     }
 
+    // オート中かつハズレのときは高速消化
     if (isAuto && !isHit) {
       const ivFast = setInterval(() => {
         ["sr1", "sr2", "sr3"].forEach(id => {
@@ -1008,6 +1021,7 @@
       return;
     }
 
+    // 青発光以上のアツい時は回転速度をゆっくり（115ms間隔）にし、右リールをスローコマ送り
     let r1Stop = false, r2Stop = false, r3Stop = false;
     let symIdx = Math.floor(Math.random() * NUM_SYMS.length);
     const spinInterval = isHot ? 115 : 45;
@@ -1021,13 +1035,15 @@
 
     const t1 = isHot ? 520 : 280;
     const t2 = isHot ? 1050 : 540;
-    const t3 = isSuperHot ? 2650 : (isHot ? 2150 : 780);
+    const t3 = isSuperHot ? 2650 : (isHot ? 2050 : 780);
 
+    // 1. 左リール停止
     setTimeout(() => {
       r1Stop = true;
       renderReelCell("sr1", target1, true);
     }, t1);
 
+    // 2. 中リール停止（青発光やリーチ時はオーラ昇格やスローコマ送り）
     setTimeout(() => {
       r2Stop = true;
       renderReelCell("sr2", target2, true);
@@ -1035,10 +1051,18 @@
       if (isHit || isReach) {
         if (isHit && (aura === "blue" || aura === "green")) {
           setMachineAura("gold");
+          banner.style.color = "#fde047";
+          banner.innerText = `⚡ オーラ昇格！！「${target1}」リーチ！！`;
+        } else if (isReach && aura === "blue" && Math.random() < 0.45) {
+          setMachineAura("pink");
+          banner.style.color = "#f472b6";
+          banner.innerText = `⚡ ピンク昇格！！「${target1}」リーチ！！`;
+        } else {
+          banner.style.color = isHit ? "#fde047" : AURA_LABELS[aura].color;
+          banner.innerText = `🔥 「${target1}」リーチ！！（スロー演出中...）`;
         }
-        banner.style.color = isHit ? "#fde047" : "#f472b6";
-        banner.innerText = `🔥 「${target1}」リーチ！！（スロー演出中...）`;
 
+        // 右リールだけ1コマずつゆっくり進むスロー回転
         clearInterval(iv);
         let slowIdx = (NUM_SYMS.indexOf(target3) + 5) % NUM_SYMS.length;
         const slowIv = setInterval(() => {
@@ -1049,9 +1073,22 @@
           slowIdx = (slowIdx + 1) % NUM_SYMS.length;
           renderReelCell("sr3", NUM_SYMS[slowIdx], false);
         }, isSuperHot ? 210 : 175);
+      } else if (isHot) {
+        // 青発光・緑発光でリーチにならなかった場合も右リールが減速して止まる
+        clearInterval(iv);
+        let slowIdx = (NUM_SYMS.indexOf(target3) + 4) % NUM_SYMS.length;
+        const slowIv = setInterval(() => {
+          if (r3Stop) {
+            clearInterval(slowIv);
+            return;
+          }
+          slowIdx = (slowIdx + 1) % NUM_SYMS.length;
+          renderReelCell("sr3", NUM_SYMS[slowIdx], false);
+        }, 160);
       }
     }, t2);
 
+    // 3. 右リール停止
     setTimeout(async () => {
       r3Stop = true;
       clearInterval(iv);
