@@ -284,11 +284,10 @@
     font-size: 0.8rem;
   }
 
-  .auto-row {
+  .slot-btn-row {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-    margin-top: 8px;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
   }
   .spec-box {
     background: var(--dark);
@@ -534,7 +533,7 @@
     <button class="tab hidden" id="admin-tab-btn" style="color:var(--gold);" onclick="tab('admin', this)">👑 管理</button>
   </div>
 
-  <!-- 1. オリジナル 1/500 RUSH スロット（青15%・金90%） -->
+  <!-- 1. オリジナル 1/500 RUSH スロット（当たるまでオート対応） -->
   <div id="slot" class="panel">
     <div class="slot-machine aura-white" id="slot-machine">
       <div class="slot-top-bar">
@@ -556,11 +555,9 @@
       </div>
 
       <div id="slot-normal-ctrl">
-        <button class="btn-main" id="slot-spin-btn" onclick="spinNormalSlot()">🎰 1回転回す (10万 n)</button>
-        <div class="auto-row">
-          <button class="mini-btn auto-btn" onclick="startAutoSpin(10)">⚡ オート10回</button>
-          <button class="mini-btn auto-btn" onclick="startAutoSpin(50)">⚡ オート50回</button>
-          <button class="mini-btn auto-btn" id="auto-stop-btn" onclick="startAutoSpin(100)">⚡ オート100回</button>
+        <div class="slot-btn-row">
+          <button class="btn-main" id="slot-spin-btn" onclick="spinNormalSlot()">🎰 1回転 (10万 n)</button>
+          <button class="btn-main btn-purple" id="auto-until-hit-btn" onclick="toggleAutoUntilHit()">⚡ 当たるまでオート</button>
         </div>
       </div>
 
@@ -822,12 +819,12 @@
   }
 
   // ==========================================
-  // 🎰 オリジナル 1/500 RUSH スロット（青15%・金90% 期待度調整版）
+  // 🎰 オリジナル 1/500 RUSH スロット（当たるまでオート対応）
   // ==========================================
   const NUM_SYMS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
   let slotState = "normal";
   let totalSpins = 0;
-  let autoRemaining = 0;
+  let isAutoUntilHit = false;
   let rushChain = 0;
   let rushTotalWin = 0;
 
@@ -846,18 +843,15 @@
     machine.classList.add(`aura-${color}`);
   }
 
-  // 全体1/500(0.2%)を維持しつつ、青=15% / 緑=30% / ピンク=50% / 赤=70% / 金=90% の期待度にする
   function rollAuraColor(isHit) {
     const r = Math.random() * 100;
     if (isHit) {
-      // 大当たり時(0.2%)のオーラ振り分け
-      if (r < 18) return "gold";   // 0.036% -> 0.036 / (0.036 + 0.004) = 90.0%
-      if (r < 42) return "red";    // 0.048% -> 0.048 / (0.048 + 0.02057) = 70.0%
-      if (r < 72) return "pink";   // 0.060% -> 0.060 / (0.060 + 0.060) = 50.0%
-      if (r < 92) return "green";  // 0.040% -> 0.040 / (0.040 + 0.09333) = 30.0%
-      return "blue";               // 0.016% -> 0.016 / (0.016 + 0.09067) = 15.0%
+      if (r < 18) return "gold";   // 金 = 90.0%
+      if (r < 42) return "red";    // 赤 = 70.0%
+      if (r < 72) return "pink";   // ピンク = 50.0%
+      if (r < 92) return "green";  // 緑 = 30.0%
+      return "blue";               // 青 = 15.0%
     } else {
-      // ハズレ時(99.8%)のオーラ振り分け
       if (r < 0.00401) return "gold";
       if (r < 0.02462) return "red";
       if (r < 0.08474) return "pink";
@@ -894,9 +888,8 @@
     if (state === "normal" || state === "spinning") {
       badge.innerText = "通常モード (1/500)";
       normCtrl.classList.remove("hidden");
-      const busy = state !== "normal" || autoRemaining > 0;
-      document.getElementById("slot-spin-btn").disabled = busy;
-      document.querySelectorAll(".auto-btn").forEach(b => b.disabled = state !== "normal" && autoRemaining === 0);
+      document.getElementById("slot-spin-btn").disabled = (state !== "normal" || isAutoUntilHit);
+      updateAutoButtonUI();
     } else if (state === "judge") {
       machine.classList.add("chance-mode");
       badge.innerText = "⚔️ RUSH突入ジャッジ (50%)";
@@ -913,33 +906,32 @@
     }
   }
 
-  function startAutoSpin(count) {
-    if (autoRemaining > 0) {
-      autoRemaining = 0;
-      updateAutoButtons();
+  function updateAutoButtonUI() {
+    const btn = document.getElementById("auto-until-hit-btn");
+    if (!btn) return;
+    if (isAutoUntilHit) {
+      btn.innerText = "⏹️ オート停止する";
+      btn.classList.remove("btn-purple");
+      btn.classList.add("btn-red");
+      btn.disabled = false;
+    } else {
+      btn.innerText = "⚡ 当たるまでオート";
+      btn.classList.remove("btn-red");
+      btn.classList.add("btn-purple");
+      btn.disabled = (slotState !== "normal");
+    }
+  }
+
+  function toggleAutoUntilHit() {
+    if (isAutoUntilHit) {
+      isAutoUntilHit = false;
+      updateAutoButtonUI();
       return;
     }
     if (slotState !== "normal") return;
-    autoRemaining = count;
-    updateAutoButtons();
+    isAutoUntilHit = true;
+    updateAutoButtonUI();
     spinNormalSlot(true);
-  }
-
-  function updateAutoButtons() {
-    const btns = document.querySelectorAll(".auto-btn");
-    if (autoRemaining > 0) {
-      btns[0].innerText = `残り ${autoRemaining}回`;
-      btns[1].innerText = "オート回転中...";
-      btns[2].innerText = "⏹️ 停止する";
-      btns[0].disabled = true;
-      btns[1].disabled = true;
-      btns[2].disabled = false;
-    } else {
-      btns[0].innerText = "⚡ オート10回";
-      btns[1].innerText = "⚡ オート50回";
-      btns[2].innerText = "⚡ オート100回";
-      btns.forEach(b => b.disabled = false);
-    }
   }
 
   async function spinNormalSlot(isAuto = false) {
@@ -949,8 +941,8 @@
 
     await refreshBalance();
     if (myBalance < SLOT_SPIN_COST) {
-      autoRemaining = 0;
-      updateAutoButtons();
+      isAutoUntilHit = false;
+      updateAutoButtonUI();
       msg.style.color = "var(--red)";
       msg.innerText = `残高不足です（1回転 ${SLOT_SPIN_COST.toLocaleString()} n 必要）`;
       return;
@@ -959,17 +951,12 @@
     await updateCloudBalance(-SLOT_SPIN_COST);
     totalSpins++;
     document.getElementById("slot-spins").innerText = totalSpins.toLocaleString();
-    if (isAuto && autoRemaining > 0) {
-      autoRemaining--;
-      updateAutoButtons();
-    }
 
     setSlotUIState("spinning");
     msg.innerText = "";
 
     const isHit = Math.random() < SLOT_HIT_PROB;
     const aura = rollAuraColor(isHit);
-    // 青発光以上ならリーチになりやすくする（青=65%, 緑=80%, ピンク=90%, 赤=95%, 金=100%, 白=4%）
     const reachChanceMap = { white: 0.04, blue: 0.65, green: 0.80, pink: 0.90, red: 0.95, gold: 1.0 };
     const isReach = !isHit && (Math.random() < reachChanceMap[aura]);
     const isHot = isHit || isReach || aura !== "white";
@@ -993,11 +980,11 @@
       }
     }
 
-    // 白オーラ（通常ハズレ）のときだけオート高速スキップ。青発光以上はオートでも止まってスロー演出を見せる！
+    // 白オーラ（通常ハズレ）のときだけオート高速スキップ。青発光以上はオートでも止まってスロー演出を見せる
     if (isAuto && !isHot) {
       setMachineAura("white");
       banner.style.color = "#f8fafc";
-      banner.innerText = "オート回転中...";
+      banner.innerText = "⚡ 当たるまでオート回転中...";
       const ivFast = setInterval(() => {
         ["sr1", "sr2", "sr3"].forEach(id => {
           renderReelCell(id, NUM_SYMS[Math.floor(Math.random() * NUM_SYMS.length)], false);
@@ -1012,16 +999,15 @@
         banner.style.color = "var(--muted)";
         banner.innerText = "ハズレ（1回転 10万n）";
         setSlotUIState("normal");
-        if (autoRemaining > 0) setTimeout(() => spinNormalSlot(true), 70);
-      }, 120);
+        if (isAutoUntilHit) setTimeout(() => spinNormalSlot(true), 60);
+      }, 115);
       return;
     }
 
-    // アツい回転が来たらオートは一時停止してじっくりスロー演出を見せる
-    const wasAuto = isAuto && autoRemaining > 0;
-    if (wasAuto) {
-      autoRemaining = 0;
-      updateAutoButtons();
+    // アツい回転が来たらオートを一時停止してじっくりスロー演出を見せる
+    if (isAutoUntilHit) {
+      isAutoUntilHit = false;
+      updateAutoButtonUI();
     }
 
     setMachineAura(aura);
@@ -1043,13 +1029,11 @@
     const t2 = isHot ? 1800 : 540;
     const t3 = isSuperHot ? 4200 : (isHot ? 3400 : 780);
 
-    // 1. 左リール停止
     setTimeout(() => {
       r1Stop = true;
       renderReelCell("sr1", target1, true);
     }, t1);
 
-    // 2. 中リール停止
     setTimeout(() => {
       r2Stop = true;
       renderReelCell("sr2", target2, true);
@@ -1075,7 +1059,6 @@
       }
     }, t2);
 
-    // 3. 右リール停止
     setTimeout(async () => {
       r3Stop = true;
       clearInterval(iv);
