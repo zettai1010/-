@@ -143,9 +143,6 @@
   }
   .msg { margin-top: 10px; font-size: 0.88rem; font-weight: 700; min-height: 22px; }
 
-  /* ==========================================
-     🎰 オリジナル 1/500 RUSH スロット（数字別期待度＋全演出対応）
-     ========================================== */
   @keyframes auraPulse {
     0%, 100% { filter: brightness(1); }
     50% { filter: brightness(1.22); }
@@ -181,40 +178,21 @@
   .slot-machine.shaking { animation: machineShake 0.14s infinite; }
   .slot-machine.heartbeat { animation: heartbeatFlash 0.35s ease-out; }
 
-  .slot-machine.aura-white {
-    border-color: #f8fafc;
-    box-shadow: 0 0 18px rgba(248, 250, 252, 0.22);
-  }
-  .slot-machine.aura-blue {
-    border-color: #3b82f6;
-    box-shadow: 0 0 34px rgba(59, 130, 246, 0.9), inset 0 0 20px rgba(59, 130, 246, 0.25);
-    animation: auraPulse 0.9s infinite;
-  }
-  .slot-machine.aura-green {
-    border-color: #10b981;
-    box-shadow: 0 0 36px rgba(16, 185, 129, 0.92), inset 0 0 22px rgba(16, 185, 129, 0.26);
-    animation: auraPulse 0.8s infinite;
-  }
-  .slot-machine.aura-pink {
-    border-color: #ec4899;
-    box-shadow: 0 0 40px rgba(236, 72, 153, 0.95), inset 0 0 24px rgba(236, 72, 153, 0.28);
-    animation: auraPulse 0.7s infinite;
-  }
-  .slot-machine.aura-red {
-    border-color: #ef4444;
-    box-shadow: 0 0 44px rgba(239, 68, 68, 0.98), inset 0 0 26px rgba(239, 68, 68, 0.32);
-    animation: auraPulse 0.55s infinite;
-  }
-  .slot-machine.aura-gold {
-    border-color: #facc15;
-    box-shadow: 0 0 50px rgba(250, 204, 21, 1), inset 0 0 30px rgba(250, 204, 21, 0.38);
-    animation: auraPulse 0.45s infinite;
-  }
+  .slot-machine.aura-white { border-color: #f8fafc; box-shadow: 0 0 18px rgba(248, 250, 252, 0.22); }
+  .slot-machine.aura-blue { border-color: #3b82f6; box-shadow: 0 0 34px rgba(59, 130, 246, 0.9), inset 0 0 20px rgba(59, 130, 246, 0.25); animation: auraPulse 0.9s infinite; }
+  .slot-machine.aura-green { border-color: #10b981; box-shadow: 0 0 36px rgba(16, 185, 129, 0.92), inset 0 0 22px rgba(16, 185, 129, 0.26); animation: auraPulse 0.8s infinite; }
+  .slot-machine.aura-pink { border-color: #ec4899; box-shadow: 0 0 40px rgba(236, 72, 153, 0.95), inset 0 0 24px rgba(236, 72, 153, 0.28); animation: auraPulse 0.7s infinite; }
+  .slot-machine.aura-red { border-color: #ef4444; box-shadow: 0 0 44px rgba(239, 68, 68, 0.98), inset 0 0 26px rgba(239, 68, 68, 0.32); animation: auraPulse 0.55s infinite; }
+  .slot-machine.aura-gold { border-color: #facc15; box-shadow: 0 0 50px rgba(250, 204, 21, 1), inset 0 0 30px rgba(250, 204, 21, 0.38); animation: auraPulse 0.45s infinite; }
 
   .slot-machine.rush-mode {
     background: linear-gradient(180deg, #3b0712 0%, #140509 100%);
     border-color: #f43f5e;
     box-shadow: 0 0 34px rgba(244, 63, 94, 0.65);
+  }
+  .slot-machine.rush-mode.v-stock-active {
+    border-color: #facc15;
+    box-shadow: 0 0 48px rgba(250, 204, 21, 0.95), inset 0 0 24px rgba(250, 204, 21, 0.35);
   }
   .slot-machine.chance-mode {
     background: linear-gradient(180deg, #2e1065 0%, #0f0722 100%);
@@ -344,9 +322,6 @@
     text-align: left;
   }
 
-  /* ==========================================
-     🎁 複数ガチャ切り替え＆アイテムガチャ用スタイル
-     ========================================== */
   .gacha-selector {
     display: flex;
     gap: 6px;
@@ -385,10 +360,7 @@
     align-items: center;
     justify-content: center;
   }
-  .gacha-box-icon {
-    font-size: 4rem;
-    transition: transform 0.1s;
-  }
+  .gacha-box-icon { font-size: 4rem; transition: transform 0.1s; }
   @keyframes shake {
     0%, 100% { transform: rotate(0deg) scale(1.05); }
     25% { transform: rotate(-12deg) scale(1.1); }
@@ -500,10 +472,7 @@
     border-radius: 9px;
     font-size: 0.9rem;
   }
-  .rank-item.me {
-    border-color: var(--gold);
-    background: rgba(245, 185, 66, 0.08);
-  }
+  .rank-item.me { border-color: var(--gold); background: rgba(245, 185, 66, 0.08); }
   .rank-left { display: flex; align-items: center; gap: 10px; font-weight: 700; }
   .rank-badge { width: 28px; text-align: center; font-weight: 900; color: var(--muted); }
   .rank-1 { color: #ffd700; font-size: 1.15rem; }
@@ -512,14 +481,14 @@
   .rank-bal { font-weight: 800; color: var(--green); }
 
   .user-list {
-    max-height: 220px;
+    max-height: 200px;
     overflow-y: auto;
     background: var(--dark);
     border: 1px solid var(--border);
     border-radius: 8px;
     padding: 8px;
     text-align: left;
-    margin-top: 14px;
+    margin-top: 12px;
     font-size: 0.82rem;
   }
   .user-row {
@@ -530,6 +499,12 @@
     cursor: pointer;
   }
   .user-row:hover { background: #171a26; }
+  .log-row {
+    padding: 6px 8px;
+    border-bottom: 1px solid #1a1e2e;
+    font-size: 0.74rem;
+    line-height: 1.45;
+  }
 </style>
 </head>
 <body>
@@ -630,7 +605,8 @@
       <div>🎰 <strong>機種スペック（1回転 100,000 n / 図柄 1〜9）</strong></div>
       <div>・外枠期待度：<strong>白</strong> ＜ <strong style="color:#60a5fa;">青(15%)</strong> ＜ <strong style="color:#34d399;">緑(30%)</strong> ＜ <strong style="color:#f472b6;">ピンク(50%)</strong> ＜ <strong style="color:#f87171;">赤(70%)</strong> ＜ <strong style="color:#facc15;">金(90%)</strong></div>
       <div>・リーチ期待度：<strong>1・2</strong> ＜ <strong>3・4</strong> ＜ <strong>5・6</strong> ＜ <strong style="color:#f472b6;">8(45%)</strong> ＜ <strong style="color:#f87171;">9(65%)</strong> ＜ <strong style="color:#facc15;">7(濃厚)</strong></div>
-      <div>・初当たり確率：<strong>1 / 500</strong>（出玉 <strong>1,500万 n</strong>） ／ RUSH：<strong>50%突入・80%継続（2,000万 n）</strong></div>
+      <div>・初当たり確率：<strong>1 / 500</strong>（出玉 <strong>1,500万 n</strong> ／ <strong style="color:#facc15;">「7」揃いはRUSH直行濃厚！</strong>）</div>
+      <div>・RUSH：<strong>50%突入（7揃いは100%）・80%継続（2,000万 n）</strong></div>
     </div>
 
     <div class="msg" id="slot-msg"></div>
@@ -685,7 +661,7 @@
     <div class="msg" id="req-msg"></div>
   </div>
 
-  <!-- 5. 運営専用管理パネル -->
+  <!-- 5. 運営専用管理パネル（残高操作＋全プレイヤー監査ログ閲覧） -->
   <div id="admin" class="panel hidden">
     <h3 style="margin-top:0; color:var(--gold);">👑 運営用：残高操作</h3>
     <label class="label" style="text-align:left;">対象プレイヤーのMCID</label>
@@ -695,21 +671,27 @@
     <button class="btn-main" onclick="adminAddBalance()">✅ 残高を反映する</button>
     <div class="msg" id="adm-msg"></div>
     <div class="user-list" id="adm-user-list">読み込み中...</div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px;">
+      <strong style="color:var(--gold); font-size:0.86rem;">📜 収支・操作ログ（最新100件）</strong>
+      <div style="display:flex; gap:6px;">
+        <button class="mini-btn" onclick="loadCasinoLogs()">🔄 更新</button>
+        <button class="mini-btn" style="border-color:var(--green); color:var(--green);" onclick="downloadLogsCsv()">📥 CSV保存</button>
+      </div>
+    </div>
+    <div class="user-list" id="adm-log-list" style="max-height:260px;">読み込み中...</div>
   </div>
 </div>
 
 <script>
-  // ==========================================
-  // 🎛️ 演出ON/OFFスイッチ（いらない演出は false にするだけで抜けます）
-  // ==========================================
   const SLOT_EFFECT_CONFIG = {
-    auraStepUp:    true, // ⚡ オーラ段階昇格（回転中に青→緑→ピンク→赤→金へランクアップ）
-    blackout:      true, // 🌑 ブラックアウト（フリーズ：暗転無音から777直撃）
-    revival:       true, // 🔄 復活逆回転（ハズレ停止後にガコン！と逆回転して揃う）
-    shakeAndLock:  true, // 📳 液晶シェイク＆リールロック（アツい時の振動・溜め）
-    rushHeartbeat: true, // 💓 50%ジャッジの鼓動演出（ドクン…×3回の溜め）
-    vStock:        true, // 🌈 RUSH中の次回継続濃厚（Vストック）告知
-    statsCounter:  true  // 📊 ハマリ回転数＆最大連チャン・最高獲得記録表示
+    auraStepUp:    true,
+    blackout:      true,
+    revival:       true,
+    shakeAndLock:  true,
+    rushHeartbeat: true,
+    vStock:        true,
+    statsCounter:  true
   };
 
   const SUPABASE_URL = "https://vjbejlzlddraniyqmbvr.supabase.co";
@@ -717,9 +699,6 @@
   const ADMIN_MCID = "Smile2525";
   const DISCORD_WEBHOOK_URL = "https://discordapp.com/api/webhooks/1572943820801187894/HYVqA-1kalJ8pH0WCglX-y4Zrch2GKgpdsuNTxHJjZ_x339j_cWXUu9t6Ep__97kQuPU";
 
-  // ==========================================
-  // 🔊 Web Audio API 効果音エンジン
-  // ==========================================
   let soundEnabled = true;
   let audioCtx = null;
 
@@ -753,9 +732,7 @@
     const gain = audioCtx.createGain();
     osc.type = type;
     osc.frequency.setValueAtTime(freq, now);
-    if (slideTo) {
-      osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
-    }
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
 
     gain.gain.setValueAtTime(vol, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
@@ -990,14 +967,29 @@
     } catch (e) {}
   }
 
-  async function updateCloudBalance(diff) {
-    await refreshBalance();
-    const nextBal = Math.max(0, Math.floor(myBalance + diff));
-    const { error } = await sb.from("casino_users").update({ balance: nextBal }).eq("mcid", me);
-    if (!error) {
+  // 🔒 2画面同時操作による巻き戻しを防ぐ安全な残高更新＋ログ記録（RPC）
+  async function updateCloudBalance(diff, actionType = "other", memo = "", targetMcid = me) {
+    const cleanDiff = Math.floor(diff);
+    const { data, error } = await sb.rpc("safe_update_balance", {
+      p_mcid: targetMcid,
+      p_diff: cleanDiff,
+      p_type: actionType,
+      p_memo: memo
+    });
+
+    if (error) {
+      console.error("RPC残高更新エラー:", error.message);
+      return { ok: false, reason: error.message };
+    }
+    const nextBal = Number(data);
+    if (nextBal < 0) {
+      return { ok: false, reason: "insufficient" };
+    }
+    if (targetMcid === me) {
       myBalance = nextBal;
       document.getElementById("bal").innerText = myBalance.toLocaleString();
     }
+    return { ok: true, balance: nextBal };
   }
 
   function logout() {
@@ -1010,11 +1002,14 @@
     if (btn) btn.classList.add("active");
     ["slot", "gacha", "ranking", "deposit", "admin"].forEach(t => document.getElementById(t).classList.toggle("hidden", t !== name));
     if (name === "ranking") loadRanking();
-    if (name === "admin") loadAllUsers();
+    if (name === "admin") {
+      loadAllUsers();
+      loadCasinoLogs();
+    }
   }
 
   // ==========================================
-  // 🎰 オリジナル 1/500 RUSH スロット（数字が高いリーチほど当たりやすい確率制御）
+  // 🎰 オリジナル 1/500 RUSH スロット（「7」揃いはRUSH直行濃厚）
   // ==========================================
   const NUM_SYMS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
   const AURA_ORDER = ["white", "blue", "green", "pink", "red", "gold"];
@@ -1071,11 +1066,11 @@
   function rollAuraColor(isHit) {
     const r = Math.random() * 100;
     if (isHit) {
-      if (r < 18) return "gold";   // 金 = 90.0%
-      if (r < 42) return "red";    // 赤 = 70.0%
-      if (r < 72) return "pink";   // ピンク = 50.0%
-      if (r < 92) return "green";  // 緑 = 30.0%
-      return "blue";               // 青 = 15.0%
+      if (r < 18) return "gold";
+      if (r < 42) return "red";
+      if (r < 72) return "pink";
+      if (r < 92) return "green";
+      return "blue";
     } else {
       if (r < 0.00401) return "gold";
       if (r < 0.02462) return "red";
@@ -1086,8 +1081,6 @@
     }
   }
 
-  // 数字が高いほど当たりやすいリーチ図柄の抽選（1/500維持）
-  // 期待度目安: 7(濃厚) > 9(約65%) > 8(約45%) > 5・6(約20%) > 3・4(約8%) > 1・2(約3%)
   function pickReachNumber(isHit) {
     const r = Math.random() * 100;
     if (isHit) {
@@ -1100,7 +1093,6 @@
       if (r < 99) return "3";
       return Math.random() < 0.5 ? "2" : "1";
     } else {
-      // ハズレリーチは低い数字が出やすく、9や8は滅多にハズレない
       if (r < 0.8)  return "9";
       if (r < 2.2)  return "8";
       if (r < 6.0)  return "6";
@@ -1119,7 +1111,7 @@
     "4": "🔹 「4」リーチ（チャンス）",
     "5": "🔥 「5」リーチ！！（期待度アップ！）",
     "6": "🔥 「6」リーチ！！（期待度アップ！）",
-    "7": "👑 「7」リーチ！！（超激アツ・濃厚！？）",
+    "7": "👑 「7」リーチ！！（RUSH直行濃厚！？）",
     "8": "🟥 「8」リーチ！！（大チャンス！！）",
     "9": "🟨 「9」リーチ！！（激アツ！！）"
   };
@@ -1203,6 +1195,48 @@
     spinNormalSlot(true);
   }
 
+  async function handleBigHitComplete(hitNum, prefixText) {
+    isAutoUntilHit = false;
+    updateAutoButtonUI();
+    setMachineAura("gold");
+
+    hamariSpins = 0;
+    await updateCloudBalance(
+      SLOT_FIRST_PAYOUT,
+      "slot_win",
+      `初当たり図柄「${hitNum}」(${hitNum === "7" ? "RUSH直行濃厚" : "50%ジャッジ"})`
+    );
+    rushChain = 1;
+    rushTotalWin = SLOT_FIRST_PAYOUT;
+    if (rushChain > maxChainRecord) maxChainRecord = rushChain;
+    if (rushTotalWin > maxWinRecord) maxWinRecord = rushTotalWin;
+    saveSlotStats();
+
+    const banner = document.getElementById("slot-banner");
+    const msg = document.getElementById("slot-msg");
+
+    if (hitNum === "7") {
+      hasVStock = SLOT_EFFECT_CONFIG.vStock && (Math.random() < 0.25);
+      playBigHitSound();
+      setTimeout(() => playRushHitSound(1), 550);
+
+      banner.style.color = "#fde047";
+      banner.innerText = hasVStock
+        ? `${prefixText}「7・7・7」大当たり ＋ RUSH直行 ＋ Vストック濃厚！！`
+        : `${prefixText}「7・7・7」大当たり！！ 特別恩恵で RUSH 突入濃厚！！`;
+      msg.style.color = "var(--gold)";
+      msg.innerText = `👑 「7」揃い特別恩恵！初当たり ${SLOT_FIRST_PAYOUT.toLocaleString()} n 獲得 ＆ 50%ジャッジ免除で RUSH 突入！！`;
+      setSlotUIState("rush");
+    } else {
+      playBigHitSound();
+      banner.style.color = "#fde047";
+      banner.innerText = `${prefixText}「${hitNum}・${hitNum}・${hitNum}」大当たり！！ +${SLOT_FIRST_PAYOUT.toLocaleString()} n 獲得！`;
+      msg.style.color = "var(--green)";
+      msg.innerText = `🎉 1/500 突破！初当たり ${SLOT_FIRST_PAYOUT.toLocaleString()} n 獲得！続いて50% RUSH突入ジャッジ！`;
+      setSlotUIState("judge");
+    }
+  }
+
   async function spinNormalSlot(isAuto = false) {
     if (slotState !== "normal") return;
     initAudio();
@@ -1210,28 +1244,26 @@
     const banner = document.getElementById("slot-banner");
     const machine = document.getElementById("slot-machine");
 
-    await refreshBalance();
-    if (myBalance < SLOT_SPIN_COST) {
+    // 回転前にボタンロックして2重送信を防止し、DB側で残高減算＋ロック実行
+    setSlotUIState("spinning");
+    const betRes = await updateCloudBalance(-SLOT_SPIN_COST, "slot_bet", "通常スロット1回転");
+    if (!betRes.ok) {
       isAutoUntilHit = false;
-      updateAutoButtonUI();
+      setSlotUIState("normal");
       msg.style.color = "var(--red)";
       msg.innerText = `残高不足です（1回転 ${SLOT_SPIN_COST.toLocaleString()} n 必要）`;
       return;
     }
 
-    await updateCloudBalance(-SLOT_SPIN_COST);
     totalSpins++;
     hamariSpins++;
     document.getElementById("slot-spins").innerText = totalSpins.toLocaleString();
     saveSlotStats();
-
-    setSlotUIState("spinning");
     msg.innerText = "";
 
     const isHit = Math.random() < SLOT_HIT_PROB;
     const finalAura = rollAuraColor(isHit);
 
-    // 🌑 ブラックアウト（フリーズ）抽選：大当たり時の12%で発動
     const triggerBlackout = isHit && SLOT_EFFECT_CONFIG.blackout && (Math.random() < 0.12);
     if (triggerBlackout) {
       isAutoUntilHit = false;
@@ -1241,25 +1273,10 @@
       setMachineAura("white");
       setTimeout(async () => {
         curtain.classList.add("hidden");
-        setMachineAura("gold");
         renderReelCell("sr1", "7", true);
         renderReelCell("sr2", "7", true);
         renderReelCell("sr3", "7", true);
-        playBigHitSound();
-
-        hamariSpins = 0;
-        await updateCloudBalance(SLOT_FIRST_PAYOUT);
-        rushChain = 1;
-        rushTotalWin = SLOT_FIRST_PAYOUT;
-        if (rushChain > maxChainRecord) maxChainRecord = rushChain;
-        if (rushTotalWin > maxWinRecord) maxWinRecord = rushTotalWin;
-        saveSlotStats();
-
-        banner.style.color = "#fde047";
-        banner.innerText = `🌑 フリーズ降臨！！「7・7・7」大当たり！！ +${SLOT_FIRST_PAYOUT.toLocaleString()} n！`;
-        msg.style.color = "var(--green)";
-        msg.innerText = `🎉 プレミアムフリーズ！初当たり ${SLOT_FIRST_PAYOUT.toLocaleString()} n 獲得！続いて50% RUSH突入ジャッジ！`;
-        setSlotUIState("judge");
+        await handleBigHitComplete("7", "🌑 フリーズ降臨！！");
       }, 1500);
       return;
     }
@@ -1279,7 +1296,6 @@
     const isHot = isHit || isReach || finalAura !== "white";
     const isSuperHot = isHit || isHighNumReach || finalAura === "pink" || finalAura === "red" || finalAura === "gold";
 
-    // 🔄 復活逆回転抽選：大当たり時の18%で一度ハズレ停止してから逆回転で揃う
     const triggerRevival = isHit && SLOT_EFFECT_CONFIG.revival && !willStepUp && (Math.random() < 0.18);
 
     let target1, target2, target3;
@@ -1419,39 +1435,16 @@
         renderReelCell("sr3", target3, true);
         playReelStop(3, false);
 
-        const finishBigHit = async (isRevive = false) => {
-          isAutoUntilHit = false;
-          updateAutoButtonUI();
-          setMachineAura("gold");
-          playBigHitSound();
-
-          hamariSpins = 0;
-          await updateCloudBalance(SLOT_FIRST_PAYOUT);
-          rushChain = 1;
-          rushTotalWin = SLOT_FIRST_PAYOUT;
-          if (rushChain > maxChainRecord) maxChainRecord = rushChain;
-          if (rushTotalWin > maxWinRecord) maxWinRecord = rushTotalWin;
-          saveSlotStats();
-
-          banner.style.color = "#fde047";
-          banner.innerText = isRevive
-            ? `🔄 復活逆回転！！「${reachNum}・${reachNum}・${reachNum}」大当たり！！ +${SLOT_FIRST_PAYOUT.toLocaleString()} n！`
-            : `🎊 「${reachNum}・${reachNum}・${reachNum}」大当たり！！ +${SLOT_FIRST_PAYOUT.toLocaleString()} n 獲得！`;
-          msg.style.color = "var(--green)";
-          msg.innerText = `🎉 1/500 突破！初当たり ${SLOT_FIRST_PAYOUT.toLocaleString()} n 獲得！続いて50% RUSH突入ジャッジ！`;
-          setSlotUIState("judge");
-        };
-
         if (triggerRevival) {
           banner.style.color = "var(--muted)";
           banner.innerText = `⚡ 「${reachNum}」リーチ！惜しくもハズレ...`;
-          setTimeout(() => {
+          setTimeout(async () => {
             playTone(110, "sawtooth", 0.25, 0.35, 0, 55);
             renderReelCell("sr3", reachNum, true);
-            finishBigHit(true);
+            await handleBigHitComplete(reachNum, "🔄 復活逆回転！！");
           }, 850);
         } else if (isHit) {
-          await finishBigHit(false);
+          await handleBigHitComplete(reachNum, "🎊 ");
         } else {
           setMachineAura("white");
           banner.style.color = isReach ? "#c084fc" : "var(--muted)";
@@ -1568,7 +1561,7 @@
         saveSlotStats();
 
         playRushHitSound(rushChain);
-        await updateCloudBalance(SLOT_RUSH_PAYOUT);
+        await updateCloudBalance(SLOT_RUSH_PAYOUT, "rush_win", `RUSH継続 ${rushChain}連目（図柄${winSym}）`);
 
         banner.style.color = "#fde047";
         banner.innerText = hasVStock
@@ -1598,18 +1591,10 @@
   // ==========================================
   let isPullingGacha = false;
 
-  function getInvKey() {
-    return "rpg_casino_inv_" + me;
-  }
-
+  function getInvKey() { return "rpg_casino_inv_" + me; }
   function loadInventory() {
-    try {
-      return JSON.parse(localStorage.getItem(getInvKey()) || "{}");
-    } catch (e) {
-      return {};
-    }
+    try { return JSON.parse(localStorage.getItem(getInvKey()) || "{}"); } catch (e) { return {}; }
   }
-
   function saveInventory(inv) {
     localStorage.setItem(getInvKey(), JSON.stringify(inv));
     renderInventory();
@@ -1653,19 +1638,20 @@
     const msg = document.getElementById("gacha-msg");
     const stage = document.getElementById("gacha-stage");
 
-    await refreshBalance();
-    if (cost > myBalance) {
+    isPullingGacha = true;
+    setPullButtonsDisabled(true);
+
+    const payRes = await updateCloudBalance(-cost, "gacha_pull", `${pool.title} ${times}連`);
+    if (!payRes.ok) {
+      isPullingGacha = false;
+      setPullButtonsDisabled(false);
       msg.style.color = "var(--red)";
       msg.innerText = `残高不足です（${cost.toLocaleString()} n 必要）`;
       return;
     }
 
-    await updateCloudBalance(-cost);
-    isPullingGacha = true;
-    setPullButtonsDisabled(true);
     msg.style.color = "var(--muted)";
     msg.innerText = `${times}連抽選中...`;
-
     stage.innerHTML = `<div class="gacha-box-icon shaking">${pool.icon}</div><div style="font-size:0.85rem; color:var(--gold); margin-top:6px;">${times}連 開封中...</div>`;
 
     let gStep = 0;
@@ -1699,9 +1685,7 @@
 
       if (hitCount > 0) {
         playBigHitSound();
-        const wonLines = Object.entries(wonItemsMap)
-          .map(([label, cnt]) => `・**${label}** × ${cnt}`)
-          .join("\n");
+        const wonLines = Object.entries(wonItemsMap).map(([label, cnt]) => `・**${label}** × ${cnt}`).join("\n");
         const winNotice = `━━━━━━━━━━━━━━\n**🎊 ガチャ当選通知（1等当選）**\n👤 MCID: \`${me}\`\n🎰 ガチャ: ${pool.title}（${times}連）\n${wonLines}\n━━━━━━━━━━━━━━`;
         notifyDiscord(winNotice);
       } else {
@@ -1851,14 +1835,8 @@
     box.innerHTML = "<div style='text-align:center; color:var(--muted); padding:10px;'>読み込み中...</div>";
     try {
       const { data, error } = await sb.from("casino_users").select("mcid, balance").order("balance", { ascending: false });
-      if (error) {
-        box.innerHTML = `<div style='color:var(--red); text-align:center;'>❌ DBエラー: ${error.message}</div>`;
-        return;
-      }
-      if (!data || data.length === 0) {
-        box.innerHTML = "<div style='color:var(--muted); text-align:center;'>ユーザーデータがありません</div>";
-        return;
-      }
+      if (error) { box.innerHTML = `<div style='color:var(--red); text-align:center;'>❌ DBエラー: ${error.message}</div>`; return; }
+      if (!data || data.length === 0) { box.innerHTML = "<div style='color:var(--muted); text-align:center;'>ユーザーデータがありません</div>"; return; }
       box.innerHTML = data.map(u => `
         <div class="user-row" onclick="document.getElementById('adm-target').value='${u.mcid}'">
           <span>👤 <strong>${u.mcid}</strong></span>
@@ -1870,22 +1848,83 @@
     }
   }
 
+  // 📜 全プレイヤー収支ログ読み込み＆CSVダウンロード
+  let cachedLogs = [];
+  async function loadCasinoLogs() {
+    const box = document.getElementById("adm-log-list");
+    box.innerHTML = "<div style='text-align:center; color:var(--muted); padding:10px;'>ログ読み込み中...</div>";
+    try {
+      const { data, error } = await sb
+        .from("casino_logs")
+        .select("*")
+        .order("id", { ascending: false })
+        .limit(100);
+
+      if (error) {
+        box.innerHTML = `<div style='color:var(--red); text-align:center; padding:8px;'>⚠️ ログテーブル未作成（SQLを実行してください）: ${error.message}</div>`;
+        return;
+      }
+      cachedLogs = data || [];
+      if (cachedLogs.length === 0) {
+        box.innerHTML = "<div style='color:var(--muted); text-align:center; padding:10px;'>まだログがありません</div>";
+        return;
+      }
+
+      box.innerHTML = cachedLogs.map(l => {
+        const dt = new Date(l.created_at).toLocaleString("ja-JP", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        const diffVal = Number(l.diff);
+        const diffStr = (diffVal >= 0 ? "+" : "") + diffVal.toLocaleString();
+        const color = diffVal >= 0 ? "var(--green)" : "var(--red)";
+        return `
+          <div class="log-row">
+            <div>
+              <span style="color:var(--muted);">[${dt}]</span>
+              <strong style="color:var(--gold);">${l.mcid}</strong>
+              <span style="color:${color}; font-weight:800;">${diffStr} n</span>
+              → 残: <strong>${Number(l.balance_after).toLocaleString()} n</strong>
+            </div>
+            <div style="color:var(--muted);">${l.action_type} ｜ ${l.memo || ""}</div>
+          </div>
+        `;
+      }).join("");
+    } catch (e) {
+      box.innerHTML = `<div style='color:var(--red); text-align:center;'>❌ エラー: ${e.message}</div>`;
+    }
+  }
+
+  function downloadLogsCsv() {
+    if (!cachedLogs || cachedLogs.length === 0) return;
+    const header = "ID,日時,MCID,種類,変動額,変動後残高,メモ\n";
+    const rows = cachedLogs.map(l => {
+      const dt = new Date(l.created_at).toISOString().replace("T", " ").slice(0, 19);
+      const memo = (l.memo || "").replace(/"/g, '""');
+      return `${l.id},"${dt}",${l.mcid},${l.action_type},${l.diff},${l.balance_after},"${memo}"`;
+    }).join("\n");
+    const blob = new Blob(["\uFEFF" + header + rows], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `casino_logs_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   async function adminAddBalance() {
     const target = document.getElementById("adm-target").value.trim();
     const diff = Number(document.getElementById("adm-amount").value);
     const msg = document.getElementById("adm-msg");
     if (!target || !diff) return;
 
-    const { data: u, error: selErr } = await sb.from("casino_users").select("balance").eq("mcid", target).maybeSingle();
-    if (selErr) { msg.style.color = "var(--red)"; msg.innerText = "通信エラー: " + selErr.message; return; }
-    if (!u) { msg.style.color = "var(--red)"; msg.innerText = "そのMCIDは見つかりません"; return; }
-
-    const next = Math.max(0, Number(u.balance) + diff);
-    await sb.from("casino_users").update({ balance: next }).eq("mcid", target);
+    const res = await updateCloudBalance(diff, "admin_edit", `運営(${me})による残高操作`, target);
+    if (!res.ok) {
+      msg.style.color = "var(--red)";
+      msg.innerText = res.reason === "insufficient" ? "操作後の残高が0未満になります" : ("エラー: " + res.reason);
+      return;
+    }
     msg.style.color = "var(--green)";
-    msg.innerText = `✅ ${target} の残高を ${next.toLocaleString()} n に更新しました`;
-    if (target === me) await refreshBalance();
+    msg.innerText = `✅ ${target} の残高を ${res.balance.toLocaleString()} n に更新しました（ログ記録済み）`;
     await loadAllUsers();
+    await loadCasinoLogs();
   }
 
   async function notifyDiscord(text) {
@@ -1907,20 +1946,24 @@
     const btn = document.getElementById("req-btn");
 
     if (amount <= 0) return;
-    await refreshBalance();
-    if (type.includes("出金") && amount > myBalance) {
-      msg.style.color = "var(--red)";
-      msg.innerText = "残高不足です";
-      return;
-    }
 
     btn.disabled = true;
+    if (type.includes("出金")) {
+      const wdRes = await updateCloudBalance(-amount, "withdraw", "出金申請による差引");
+      if (!wdRes.ok) {
+        msg.style.color = "var(--red)";
+        msg.innerText = "残高不足です";
+        btn.disabled = false;
+        return;
+      }
+    }
+
     const payload = `━━━━━━━━━━━━━━\n**${type}**\n👤 MCID: \`${me}\`\n💵 金額: **${amount.toLocaleString()} n**\n━━━━━━━━━━━━━━`;
     const ok = await notifyDiscord(payload);
     if (ok) {
-      if (type.includes("出金")) await updateCloudBalance(-amount);
       msg.style.color = "var(--green)";
       msg.innerText = "✅ 運営のDiscordに通知しました！";
+      if (me === ADMIN_MCID) await loadCasinoLogs();
     } else {
       msg.style.color = "var(--gold)";
       msg.innerText = "⚠️ Webhook URLが未設定か送信に失敗しました";
