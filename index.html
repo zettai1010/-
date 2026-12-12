@@ -144,11 +144,28 @@
   .msg { margin-top: 10px; font-size: 0.88rem; font-weight: 700; min-height: 22px; }
 
   /* ==========================================
-     🎰 オリジナル 1/500 RUSH スロット（外枠オーラ発光＆スロー演出）
+     🎰 オリジナル 1/500 RUSH スロット（全演出＋切替対応）
      ========================================== */
   @keyframes auraPulse {
     0%, 100% { filter: brightness(1); }
     50% { filter: brightness(1.22); }
+  }
+  @keyframes machineShake {
+    0%, 100% { transform: translate(0, 0); }
+    20% { transform: translate(-3px, 2px); }
+    40% { transform: translate(3px, -2px); }
+    60% { transform: translate(-2px, -2px); }
+    80% { transform: translate(2px, 2px); }
+  }
+  @keyframes reelLockVib {
+    0%, 100% { transform: translateY(0); }
+    25% { transform: translateY(-4px); }
+    75% { transform: translateY(4px); }
+  }
+  @keyframes heartbeatFlash {
+    0% { transform: scale(1); box-shadow: 0 0 20px rgba(168, 85, 247, 0.5); }
+    50% { transform: scale(1.025); box-shadow: 0 0 46px rgba(244, 63, 94, 0.95); }
+    100% { transform: scale(1); box-shadow: 0 0 20px rgba(168, 85, 247, 0.5); }
   }
 
   .slot-machine {
@@ -161,6 +178,9 @@
     box-shadow: 0 0 18px rgba(248, 250, 252, 0.22);
     transition: border-color 0.2s, box-shadow 0.2s, background 0.25s;
   }
+  .slot-machine.shaking { animation: machineShake 0.14s infinite; }
+  .slot-machine.heartbeat { animation: heartbeatFlash 0.35s ease-out; }
+
   .slot-machine.aura-white {
     border-color: #f8fafc;
     box-shadow: 0 0 18px rgba(248, 250, 252, 0.22);
@@ -195,6 +215,10 @@
     background: linear-gradient(180deg, #3b0712 0%, #140509 100%);
     border-color: #f43f5e;
     box-shadow: 0 0 34px rgba(244, 63, 94, 0.65);
+  }
+  .slot-machine.rush-mode.v-stock-active {
+    border-color: #facc15;
+    box-shadow: 0 0 48px rgba(250, 204, 21, 0.95), inset 0 0 24px rgba(250, 204, 21, 0.35);
   }
   .slot-machine.chance-mode {
     background: linear-gradient(180deg, #2e1065 0%, #0f0722 100%);
@@ -240,6 +264,18 @@
     margin-bottom: 12px;
     overflow: hidden;
   }
+  /* ブラックアウト用幕 */
+  .blackout-curtain {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #111;
+    font-weight: 900;
+  }
   .lcd-banner {
     font-size: 0.85rem;
     font-weight: 900;
@@ -271,6 +307,7 @@
     transition: transform 0.12s;
   }
   .s-reel.stopped { transform: scale(1.04); border-color: #64748b; }
+  .s-reel.locked { animation: reelLockVib 0.08s infinite; border-color: #facc15; }
   .num-icon { font-size: 2.8rem; }
 
   .rush-stats-row {
@@ -282,6 +319,18 @@
     padding: 6px;
     margin-top: 8px;
     font-size: 0.8rem;
+  }
+
+  .stats-counter-bar {
+    display: flex;
+    justify-content: space-around;
+    background: rgba(0,0,0,0.35);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 8px;
+    margin-bottom: 10px;
+    font-size: 0.74rem;
+    color: var(--muted);
   }
 
   .slot-btn-row {
@@ -543,6 +592,7 @@
       </div>
 
       <div class="slot-lcd">
+        <div class="blackout-curtain hidden" id="blackout-curtain"></div>
         <div class="lcd-banner" id="slot-banner">1回転 10万n ｜ 大当たり確率 1/500</div>
         <div class="slot-reels">
           <div class="s-reel" id="sr1">1</div>
@@ -553,6 +603,13 @@
           <span>🔥 継続数: <strong id="rush-chain" style="color:#fda4af;">1連</strong></span>
           <span>💰 累計獲得: <strong id="rush-total-win" style="color:var(--gold);">0 n</strong></span>
         </div>
+      </div>
+
+      <!-- 📊 ハマリ回転数＆自己ベスト記録バー -->
+      <div class="stats-counter-bar" id="stats-counter-bar">
+        <span>現在ハマリ: <strong id="stat-hamari" style="color:#fff;">0</strong>回転</span>
+        <span>最高連チャン: <strong id="stat-max-chain" style="color:#fda4af;">0</strong>連</span>
+        <span>最高出玉: <strong id="stat-max-win" style="color:var(--gold);">0</strong>n</span>
       </div>
 
       <div id="slot-normal-ctrl">
@@ -648,13 +705,26 @@
 </div>
 
 <script>
+  // ==========================================
+  // 🎛️ 演出ON/OFFスイッチ（いらない演出は false にするだけで抜けます）
+  // ==========================================
+  const SLOT_EFFECT_CONFIG = {
+    auraStepUp:    true, // ⚡ オーラ段階昇格（回転中に青→緑→ピンク→赤→金へランクアップ）
+    blackout:      true, // 🌑 ブラックアウト（フリーズ：暗転無音から777直撃）
+    revival:       true, // 🔄 復活逆回転（ハズレ停止後にガコン！と逆回転して777）
+    shakeAndLock:  true, // 📳 液晶シェイク＆リールロック（アツい時の振動・溜め）
+    rushHeartbeat: true, // 💓 50%ジャッジの鼓動演出（ドクン…×3回の溜め）
+    vStock:        true, // 🌈 RUSH中の次回継続濃厚（Vストック）告知
+    statsCounter:  true  // 📊 ハマリ回転数＆最大連チャン・最高獲得記録表示
+  };
+
   const SUPABASE_URL = "https://vjbejlzlddraniyqmbvr.supabase.co";
   const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZqYmVqbHpsZGRyYW5peXFtYnZyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUxMTg1OTYsImV4cCI6MjExMDY5NDU5Nn0.ZQdt16PuI-aQiPEx0A2_a8GXO6SgNlOZ-7l-Bzp8dpM";
   const ADMIN_MCID = "Smile2525";
   const DISCORD_WEBHOOK_URL = "https://discordapp.com/api/webhooks/1572943820801187894/HYVqA-1kalJ8pH0WCglX-y4Zrch2GKgpdsuNTxHJjZ_x339j_cWXUu9t6Ep__97kQuPU";
 
   // ==========================================
-  // 🔊 ドパれる Web Audio API 効果音エンジン（外部ファイル不要）
+  // 🔊 Web Audio API 効果音エンジン
   // ==========================================
   let soundEnabled = true;
   let audioCtx = null;
@@ -702,16 +772,13 @@
     osc.stop(now + duration + 0.02);
   }
 
-  // パチンコ特有の「キュイン！」高音スイープ
   function playKyuin(delay = 0, vol = 0.22) {
     playTone(1200, "sawtooth", 0.16, vol, delay, 3200);
     playTone(1500, "sine", 0.18, vol * 0.9, delay + 0.03, 3600);
   }
 
-  // 先バレ音（重低音ボフッ＋鋭い先バレフラッシュ音）
   function playSakibareSound(aura) {
     if (aura === "gold" || aura === "red") {
-      // 重低音ボフッ！＋キュイン！
       playTone(130, "sine", 0.35, 0.45, 0, 38);
       playTone(95, "triangle", 0.38, 0.4, 0, 32);
       playKyuin(0.06, 0.24);
@@ -730,10 +797,8 @@
     }
   }
 
-  // リール停止音（ズドン！）
   function playReelStop(reelNum, isReach = false) {
     if (isReach && reelNum === 2) {
-      // リーチ成立テンパイ音
       playTone(120, "sine", 0.2, 0.3, 0, 50);
       playTone(880, "square", 0.12, 0.14, 0.02);
       playTone(1174.66, "square", 0.22, 0.16, 0.11);
@@ -744,7 +809,6 @@
     }
   }
 
-  // スロー中の1コマ送り鼓動音
   function playSlowTick(isSuperHot = false) {
     if (isSuperHot) {
       playTone(110, "sine", 0.12, 0.24, 0, 55);
@@ -754,7 +818,6 @@
     }
   }
 
-  // 大当たり「7・7・7」脳汁ファンファーレ
   function playBigHitSound() {
     playTone(120, "sine", 0.45, 0.45, 0, 35);
     playKyuin(0.02, 0.25);
@@ -767,7 +830,6 @@
     });
   }
 
-  // RUSH突入音・継続音
   function playRushHitSound(chain = 1) {
     const pitchBoost = Math.min(1.5, 1 + (chain - 1) * 0.05);
     playTone(115, "sine", 0.4, 0.45, 0, 35);
@@ -776,10 +838,14 @@
     playTone(1046.5 * pitchBoost, "square", 0.28, 0.14, 0.30);
   }
 
-  // ハズレ・終了音
   function playMissSound() {
     playTone(220, "sawtooth", 0.18, 0.12, 0, 110);
     playTone(165, "sawtooth", 0.24, 0.12, 0.14, 82);
+  }
+
+  function playHeartbeatPulse() {
+    playTone(95, "sine", 0.14, 0.38, 0, 42);
+    playTone(75, "sine", 0.18, 0.35, 0.16, 36);
   }
 
   const SLOT_SPIN_COST     = 100000;
@@ -911,6 +977,10 @@
     if (me === ADMIN_MCID) {
       document.getElementById("admin-tab-btn").classList.remove("hidden");
     }
+    if (!SLOT_EFFECT_CONFIG.statsCounter) {
+      document.getElementById("stats-counter-bar").classList.add("hidden");
+    }
+    loadSlotStats();
     renderInventory();
     await refreshBalance();
   }
@@ -950,19 +1020,49 @@
   }
 
   // ==========================================
-  // 🎰 オリジナル 1/500 RUSH スロット（効果音＋当たるまでオート継続）
+  // 🎰 オリジナル 1/500 RUSH スロット（全演出＋スイッチ切替）
   // ==========================================
   const NUM_SYMS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
+  const AURA_ORDER = ["white", "blue", "green", "pink", "red", "gold"];
   let slotState = "normal";
   let totalSpins = 0;
+  let hamariSpins = 0;
+  let maxChainRecord = 0;
+  let maxWinRecord = 0;
   let isAutoUntilHit = false;
   let rushChain = 0;
   let rushTotalWin = 0;
+  let hasVStock = false;
 
-  function renderReelCell(id, val, stopped = false) {
+  function loadSlotStats() {
+    try {
+      const saved = JSON.parse(localStorage.getItem("rpg_slot_stats_" + me) || "{}");
+      hamariSpins = saved.hamari || 0;
+      maxChainRecord = saved.maxChain || 0;
+      maxWinRecord = saved.maxWin || 0;
+    } catch (e) {}
+    updateStatsUI();
+  }
+
+  function saveSlotStats() {
+    localStorage.setItem("rpg_slot_stats_" + me, JSON.stringify({
+      hamari: hamariSpins,
+      maxChain: maxChainRecord,
+      maxWin: maxWinRecord
+    }));
+    updateStatsUI();
+  }
+
+  function updateStatsUI() {
+    document.getElementById("stat-hamari").innerText = hamariSpins.toLocaleString();
+    document.getElementById("stat-max-chain").innerText = maxChainRecord.toLocaleString();
+    document.getElementById("stat-max-win").innerText = formatJpUnit(maxWinRecord);
+  }
+
+  function renderReelCell(id, val, stopped = false, locked = false) {
     const el = document.getElementById(id);
     el.innerText = val;
-    el.className = "s-reel" + (stopped ? " stopped" : "");
+    el.className = "s-reel" + (stopped ? " stopped" : "") + (locked ? " locked" : "");
     if (isNaN(Number(val))) {
       el.classList.add("num-icon");
     }
@@ -1010,7 +1110,7 @@
     const rushCtrl = document.getElementById("slot-rush-ctrl");
     const rushStats = document.getElementById("rush-stats");
 
-    machine.classList.remove("rush-mode", "chance-mode");
+    machine.classList.remove("rush-mode", "chance-mode", "v-stock-active", "shaking");
     normCtrl.classList.add("hidden");
     judgeCtrl.classList.add("hidden");
     rushCtrl.classList.add("hidden");
@@ -1028,7 +1128,12 @@
       document.getElementById("slot-judge-btn").disabled = false;
     } else if (state === "rush") {
       machine.classList.add("rush-mode");
-      badge.innerText = "🔥 RUSH MODE (80%継続)";
+      if (hasVStock && SLOT_EFFECT_CONFIG.vStock) {
+        machine.classList.add("v-stock-active");
+        badge.innerText = "🌈 Vストック保有 (次回継続濃厚！)";
+      } else {
+        badge.innerText = "🔥 RUSH MODE (80%継続)";
+      }
       rushCtrl.classList.remove("hidden");
       rushStats.classList.remove("hidden");
       document.getElementById("slot-rush-btn").disabled = false;
@@ -1071,6 +1176,7 @@
     initAudio();
     const msg = document.getElementById("slot-msg");
     const banner = document.getElementById("slot-banner");
+    const machine = document.getElementById("slot-machine");
 
     await refreshBalance();
     if (myBalance < SLOT_SPIN_COST) {
@@ -1083,21 +1189,68 @@
 
     await updateCloudBalance(-SLOT_SPIN_COST);
     totalSpins++;
+    hamariSpins++;
     document.getElementById("slot-spins").innerText = totalSpins.toLocaleString();
+    saveSlotStats();
 
     setSlotUIState("spinning");
     msg.innerText = "";
 
     const isHit = Math.random() < SLOT_HIT_PROB;
-    const aura = rollAuraColor(isHit);
+    const finalAura = rollAuraColor(isHit);
+
+    // 🌑 ブラックアウト（フリーズ）抽選：大当たり時の12%で発動
+    const triggerBlackout = isHit && SLOT_EFFECT_CONFIG.blackout && (Math.random() < 0.12);
+    if (triggerBlackout) {
+      isAutoUntilHit = false;
+      updateAutoButtonUI();
+      const curtain = document.getElementById("blackout-curtain");
+      curtain.classList.remove("hidden");
+      setMachineAura("white");
+      setTimeout(async () => {
+        curtain.classList.add("hidden");
+        setMachineAura("gold");
+        renderReelCell("sr1", "7", true);
+        renderReelCell("sr2", "7", true);
+        renderReelCell("sr3", "7", true);
+        playBigHitSound();
+
+        hamariSpins = 0;
+        await updateCloudBalance(SLOT_FIRST_PAYOUT);
+        rushChain = 1;
+        rushTotalWin = SLOT_FIRST_PAYOUT;
+        if (rushChain > maxChainRecord) maxChainRecord = rushChain;
+        if (rushTotalWin > maxWinRecord) maxWinRecord = rushTotalWin;
+        saveSlotStats();
+
+        banner.style.color = "#fde047";
+        banner.innerText = `🌑 フリーズ降臨！！「7・7・7」大当たり！！ +${SLOT_FIRST_PAYOUT.toLocaleString()} n！`;
+        msg.style.color = "var(--green)";
+        msg.innerText = `🎉 プレミアムフリーズ！初当たり ${SLOT_FIRST_PAYOUT.toLocaleString()} n 獲得！続いて50% RUSH突入ジャッジ！`;
+        setSlotUIState("judge");
+      }, 1500);
+      return;
+    }
+
+    // ⚡ オーラ段階昇格演出：大当たりやリーチ時の一部で最初は低いオーラからスタートし途中で昇格
+    let startAura = finalAura;
+    const finalIdx = AURA_ORDER.indexOf(finalAura);
+    const willStepUp = SLOT_EFFECT_CONFIG.auraStepUp && finalIdx >= 2 && (Math.random() < 0.45);
+    if (willStepUp) {
+      startAura = AURA_ORDER[Math.max(1, finalIdx - 2)];
+    }
+
     const reachChanceMap = { white: 0.04, blue: 0.65, green: 0.80, pink: 0.90, red: 0.95, gold: 1.0 };
-    const isReach = !isHit && (Math.random() < reachChanceMap[aura]);
-    const isHot = isHit || isReach || aura !== "white";
-    const isSuperHot = isHit || aura === "pink" || aura === "red" || aura === "gold";
+    const isReach = !isHit && (Math.random() < reachChanceMap[finalAura]);
+    const isHot = isHit || isReach || finalAura !== "white";
+    const isSuperHot = isHit || finalAura === "pink" || finalAura === "red" || finalAura === "gold";
+
+    // 🔄 復活逆回転抽選：大当たり時の18%で一度「7・7・6」とハズレ停止してから逆回転で「7・7・7」になる
+    const triggerRevival = isHit && SLOT_EFFECT_CONFIG.revival && !willStepUp && (Math.random() < 0.18);
 
     let target1, target2, target3;
     if (isHit) {
-      target1 = "7"; target2 = "7"; target3 = "7";
+      target1 = "7"; target2 = "7"; target3 = triggerRevival ? "6" : "7";
     } else if (isReach) {
       const rNum = NUM_SYMS[Math.floor(Math.random() * NUM_SYMS.length)];
       target1 = rNum; target2 = rNum;
@@ -1113,7 +1266,7 @@
       }
     }
 
-    // 白オーラ（通常ハズレ）のときはオート高速スキップ＋軽快な回転音
+    // 白オーラ（通常ハズレ）のときはオート高速スキップ
     if (isAuto && !isHot) {
       playTone(620, "sine", 0.04, 0.07);
       setMachineAura("white");
@@ -1138,104 +1291,148 @@
       return;
     }
 
-    // 先バレ／オーラ発光音を鳴らす
-    if (aura !== "white") {
-      playSakibareSound(aura);
-    } else {
-      playTone(540, "sine", 0.06, 0.1, 0, 720);
+    // 📳 リールロック演出：激アツ（赤・金）のときに0.45秒ブルブル震えて溜める
+    const lockDelay = (SLOT_EFFECT_CONFIG.shakeAndLock && (finalAura === "red" || finalAura === "gold")) ? 450 : 0;
+    if (lockDelay > 0) {
+      renderReelCell("sr1", document.getElementById("sr1").innerText, false, true);
+      renderReelCell("sr2", document.getElementById("sr2").innerText, false, true);
+      renderReelCell("sr3", document.getElementById("sr3").innerText, false, true);
+      playTone(90, "sawtooth", 0.4, 0.25);
     }
 
-    setMachineAura(aura);
-    banner.style.color = AURA_LABELS[aura].color;
-    banner.innerText = AURA_LABELS[aura].text;
-
-    let r1Stop = false, r2Stop = false, r3Stop = false;
-    let symIdx = Math.floor(Math.random() * NUM_SYMS.length);
-    const spinInterval = isHot ? 220 : 45;
-
-    const iv = setInterval(() => {
-      symIdx = (symIdx + 1) % NUM_SYMS.length;
-      if (!r1Stop) renderReelCell("sr1", NUM_SYMS[symIdx], false);
-      if (!r2Stop) renderReelCell("sr2", NUM_SYMS[(symIdx + 3) % NUM_SYMS.length], false);
-      if (!r3Stop) renderReelCell("sr3", NUM_SYMS[(symIdx + 6) % NUM_SYMS.length], false);
-    }, spinInterval);
-
-    const t1 = isHot ? 900 : 280;
-    const t2 = isHot ? 1800 : 540;
-    const t3 = isSuperHot ? 4200 : (isHot ? 3400 : 780);
-
     setTimeout(() => {
-      r1Stop = true;
-      renderReelCell("sr1", target1, true);
-      playReelStop(1, false);
-    }, t1);
-
-    setTimeout(() => {
-      r2Stop = true;
-      renderReelCell("sr2", target2, true);
-      clearInterval(iv);
-      playReelStop(2, isHit || isReach);
-
-      if (isHit || isReach) {
-        banner.style.color = isHit ? "#fde047" : AURA_LABELS[aura].color;
-        banner.innerText = `🔥 「${target1}」リーチ！！（超スロー中...）`;
-      } else if (isHot) {
-        banner.innerText = `${AURA_LABELS[aura].text}（減速中...）`;
-      }
-
-      if (isHot) {
-        let slowIdx = (NUM_SYMS.indexOf(target3) + 4) % NUM_SYMS.length;
-        const slowIv = setInterval(() => {
-          if (r3Stop) {
-            clearInterval(slowIv);
-            return;
-          }
-          slowIdx = (slowIdx + 1) % NUM_SYMS.length;
-          renderReelCell("sr3", NUM_SYMS[slowIdx], false);
-          playSlowTick(isSuperHot);
-        }, isSuperHot ? 380 : 320);
-      }
-    }, t2);
-
-    setTimeout(async () => {
-      r3Stop = true;
-      clearInterval(iv);
-      renderReelCell("sr3", target3, true);
-      playReelStop(3, false);
-
-      if (isHit) {
-        isAutoUntilHit = false;
-        updateAutoButtonUI();
-        setMachineAura("gold");
-        playBigHitSound();
-
-        await updateCloudBalance(SLOT_FIRST_PAYOUT);
-        rushChain = 1;
-        rushTotalWin = SLOT_FIRST_PAYOUT;
-
-        banner.style.color = "#fde047";
-        banner.innerText = `🎊 「7・7・7」大当たり！！ +${SLOT_FIRST_PAYOUT.toLocaleString()} n 獲得！`;
-        msg.style.color = "var(--green)";
-        msg.innerText = `🎉 1/500 突破！初当たり ${SLOT_FIRST_PAYOUT.toLocaleString()} n 獲得！続いて50% RUSH突入ジャッジ！`;
-        setSlotUIState("judge");
+      if (startAura !== "white") {
+        playSakibareSound(startAura);
       } else {
-        setMachineAura("white");
-        banner.style.color = isReach ? "#c084fc" : "var(--muted)";
-        banner.innerText = isReach ? `⚡ 「${target1}」リーチ！惜しくもハズレ` : "ハズレ（1回転 10万n）";
-        setSlotUIState("normal");
-        if (isAutoUntilHit) {
-          setTimeout(() => spinNormalSlot(true), 450);
-        }
+        playTone(540, "sine", 0.06, 0.1, 0, 720);
       }
-    }, t3);
+
+      setMachineAura(startAura);
+      banner.style.color = AURA_LABELS[startAura].color;
+      banner.innerText = AURA_LABELS[startAura].text;
+
+      let r1Stop = false, r2Stop = false, r3Stop = false;
+      let symIdx = Math.floor(Math.random() * NUM_SYMS.length);
+      const spinInterval = isHot ? 220 : 45;
+
+      const iv = setInterval(() => {
+        symIdx = (symIdx + 1) % NUM_SYMS.length;
+        if (!r1Stop) renderReelCell("sr1", NUM_SYMS[symIdx], false);
+        if (!r2Stop) renderReelCell("sr2", NUM_SYMS[(symIdx + 3) % NUM_SYMS.length], false);
+        if (!r3Stop) renderReelCell("sr3", NUM_SYMS[(symIdx + 6) % NUM_SYMS.length], false);
+      }, spinInterval);
+
+      const t1 = isHot ? 900 : 280;
+      const t2 = isHot ? 1800 : 540;
+      const t3 = isSuperHot ? 4200 : (isHot ? 3400 : 780);
+
+      // 1. 左リール停止
+      setTimeout(() => {
+        r1Stop = true;
+        renderReelCell("sr1", target1, true);
+        playReelStop(1, false);
+      }, t1);
+
+      // 2. 中リール停止（昇格＆シェイク判定）
+      setTimeout(() => {
+        r2Stop = true;
+        renderReelCell("sr2", target2, true);
+        clearInterval(iv);
+        playReelStop(2, isHit || isReach);
+
+        if (willStepUp) {
+          setMachineAura(finalAura);
+          playSakibareSound(finalAura);
+          banner.style.color = AURA_LABELS[finalAura].color;
+          banner.innerText = `⚡ オーラ昇格！！ ${AURA_LABELS[finalAura].text}`;
+        } else if (isHit || isReach) {
+          banner.style.color = isHit ? "#fde047" : AURA_LABELS[finalAura].color;
+          banner.innerText = `🔥 「${target1}」リーチ！！（超スロー中...）`;
+        } else if (isHot) {
+          banner.innerText = `${AURA_LABELS[finalAura].text}（減速中...）`;
+        }
+
+        if (SLOT_EFFECT_CONFIG.shakeAndLock && isSuperHot) {
+          machine.classList.add("shaking");
+        }
+
+        if (isHot) {
+          let slowIdx = (NUM_SYMS.indexOf(target3) + 4) % NUM_SYMS.length;
+          const slowIv = setInterval(() => {
+            if (r3Stop) {
+              clearInterval(slowIv);
+              return;
+            }
+            slowIdx = (slowIdx + 1) % NUM_SYMS.length;
+            renderReelCell("sr3", NUM_SYMS[slowIdx], false);
+            playSlowTick(isSuperHot);
+          }, isSuperHot ? 380 : 320);
+        }
+      }, t2);
+
+      // 3. 右リール停止
+      setTimeout(async () => {
+        r3Stop = true;
+        clearInterval(iv);
+        machine.classList.remove("shaking");
+        renderReelCell("sr3", target3, true);
+        playReelStop(3, false);
+
+        const finishBigHit = async (isRevive = false) => {
+          isAutoUntilHit = false;
+          updateAutoButtonUI();
+          setMachineAura("gold");
+          playBigHitSound();
+
+          hamariSpins = 0;
+          await updateCloudBalance(SLOT_FIRST_PAYOUT);
+          rushChain = 1;
+          rushTotalWin = SLOT_FIRST_PAYOUT;
+          if (rushChain > maxChainRecord) maxChainRecord = rushChain;
+          if (rushTotalWin > maxWinRecord) maxWinRecord = rushTotalWin;
+          saveSlotStats();
+
+          banner.style.color = "#fde047";
+          banner.innerText = isRevive
+            ? `🔄 復活逆回転！！「7・7・7」大当たり！！ +${SLOT_FIRST_PAYOUT.toLocaleString()} n！`
+            : `🎊 「7・7・7」大当たり！！ +${SLOT_FIRST_PAYOUT.toLocaleString()} n 獲得！`;
+          msg.style.color = "var(--green)";
+          msg.innerText = `🎉 1/500 突破！初当たり ${SLOT_FIRST_PAYOUT.toLocaleString()} n 獲得！続いて50% RUSH突入ジャッジ！`;
+          setSlotUIState("judge");
+        };
+
+        if (triggerRevival) {
+          // 一旦ハズレ表示にして0.85秒後にガコン！と逆回転して7に変わる
+          banner.style.color = "var(--muted)";
+          banner.innerText = "⚡ 「7」リーチ！惜しくもハズレ...";
+          setTimeout(() => {
+            playTone(110, "sawtooth", 0.25, 0.35, 0, 55);
+            renderReelCell("sr3", "7", true);
+            finishBigHit(true);
+          }, 850);
+        } else if (isHit) {
+          await finishBigHit(false);
+        } else {
+          setMachineAura("white");
+          banner.style.color = isReach ? "#c084fc" : "var(--muted)";
+          banner.innerText = isReach ? `⚡ 「${target1}」リーチ！惜しくもハズレ` : "ハズレ（1回転 10万n）";
+          setSlotUIState("normal");
+          if (isAutoUntilHit) {
+            setTimeout(() => spinNormalSlot(true), 450);
+          }
+        }
+      }, t3);
+    }, lockDelay);
   }
 
+  // 50% RUSH突入ジャッジ（💓 鼓動演出対応）
   function judgeRushEntry() {
     if (slotState !== "judge") return;
     initAudio();
     const btn = document.getElementById("slot-judge-btn");
     const banner = document.getElementById("slot-banner");
     const msg = document.getElementById("slot-msg");
+    const machine = document.getElementById("slot-machine");
     btn.disabled = true;
     banner.style.color = "#e879f9";
     banner.innerText = "⚔️ 運命の50%ジャッジ中...";
@@ -1245,20 +1442,40 @@
       ["sr1", "sr2", "sr3"].forEach(id => {
         renderReelCell(id, t % 2 === 0 ? "🔥" : "💀", false);
       });
-      playTone(220 + t * 45, "triangle", 0.07, 0.16);
+      if (!SLOT_EFFECT_CONFIG.rushHeartbeat) {
+        playTone(220 + t * 45, "triangle", 0.07, 0.16);
+      }
       t++;
     }, 95);
 
+    // 💓 3回の心音鼓動フラッシュ
+    if (SLOT_EFFECT_CONFIG.rushHeartbeat) {
+      [0, 420, 840].forEach(ms => {
+        setTimeout(() => {
+          playHeartbeatPulse();
+          machine.classList.remove("heartbeat");
+          void machine.offsetWidth;
+          machine.classList.add("heartbeat");
+        }, ms);
+      });
+    }
+
+    const judgeDuration = SLOT_EFFECT_CONFIG.rushHeartbeat ? 1350 : 1150;
+
     setTimeout(() => {
       clearInterval(iv);
+      machine.classList.remove("heartbeat");
       const enterRush = Math.random() < SLOT_RUSH_ENTRY;
       if (enterRush) {
+        hasVStock = SLOT_EFFECT_CONFIG.vStock && (Math.random() < 0.25);
         playRushHitSound(1);
         renderReelCell("sr1", "7", true);
         renderReelCell("sr2", "7", true);
         renderReelCell("sr3", "7", true);
         banner.style.color = "#fda4af";
-        banner.innerText = "🔥 50%突破！！ RUSH MODE 突入！！";
+        banner.innerText = hasVStock
+          ? "🌈 50%突破 ＋ Vストック獲得！！（次回継続濃厚！）"
+          : "🔥 50%突破！！ RUSH MODE 突入！！";
         msg.style.color = "var(--gold)";
         msg.innerText = "🔥 RUSH突入おめでとう！80%継続で1回ごとに2,000万n獲得！";
         setSlotUIState("rush");
@@ -1274,9 +1491,10 @@
         msg.innerText = "💥 50%失敗... 通常モードに戻ります（1,500万n獲得）";
         setSlotUIState("normal");
       }
-    }, 1150);
+    }, judgeDuration);
   }
 
+  // 80%継続 RUSHモード回転（🌈 Vストック対応）
   function spinRushMode() {
     if (slotState !== "rush") return;
     initAudio();
@@ -1285,7 +1503,7 @@
     const msg = document.getElementById("slot-msg");
     btn.disabled = true;
     banner.style.color = "#fda4af";
-    banner.innerText = "🔥 80%継続ジャッジ中...";
+    banner.innerText = hasVStock ? "🌈 Vストック解放中...！！" : "🔥 80%継続ジャッジ中...";
 
     let idx = 0;
     const iv = setInterval(() => {
@@ -1298,23 +1516,32 @@
 
     setTimeout(async () => {
       clearInterval(iv);
-      const keep = Math.random() < SLOT_RUSH_KEEP;
+      const keep = hasVStock || (Math.random() < SLOT_RUSH_KEEP);
       if (keep) {
-        const winSym = Math.random() < 0.65 ? "7" : ["1", "3", "5", "9"][Math.floor(Math.random() * 4)];
+        const usedV = hasVStock;
+        hasVStock = SLOT_EFFECT_CONFIG.vStock && (Math.random() < 0.22);
+        const winSym = (usedV || Math.random() < 0.65) ? "7" : ["1", "3", "5", "9"][Math.floor(Math.random() * 4)];
         renderReelCell("sr1", winSym, true);
         renderReelCell("sr2", winSym, true);
         renderReelCell("sr3", winSym, true);
         rushChain++;
         rushTotalWin += SLOT_RUSH_PAYOUT;
+        if (rushChain > maxChainRecord) maxChainRecord = rushChain;
+        if (rushTotalWin > maxWinRecord) maxWinRecord = rushTotalWin;
+        saveSlotStats();
+
         playRushHitSound(rushChain);
         await updateCloudBalance(SLOT_RUSH_PAYOUT);
 
         banner.style.color = "#fde047";
-        banner.innerText = `🎊 「${winSym}・${winSym}・${winSym}」${rushChain}連チャン達成！！ +${SLOT_RUSH_PAYOUT.toLocaleString()} n！！`;
+        banner.innerText = hasVStock
+          ? `🌈 ${rushChain}連チャン達成 ＋ Vストック獲得！！ +${SLOT_RUSH_PAYOUT.toLocaleString()} n！`
+          : `🎊 「${winSym}・${winSym}・${winSym}」${rushChain}連チャン達成！！ +${SLOT_RUSH_PAYOUT.toLocaleString()} n！！`;
         msg.style.color = "var(--green)";
         msg.innerText = `🔥 RUSH継続（${rushChain}連）！ +${SLOT_RUSH_PAYOUT.toLocaleString()} n 獲得！`;
         setSlotUIState("rush");
       } else {
+        hasVStock = false;
         playMissSound();
         setMachineAura("white");
         renderReelCell("sr1", "2", true);
