@@ -23,25 +23,27 @@
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", sans-serif;
     background: var(--bg);
     color: var(--text);
     min-height: 100vh;
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 16px 10px;
+    padding: 16px 10px 32px;
   }
   .hidden { display: none !important; }
 
+  /* ログイン / 新規登録画面 */
   .auth-card {
     width: 100%;
     max-width: 380px;
-    margin-top: 40px;
+    margin-top: 36px;
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 14px;
     padding: 24px 22px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
   }
   .auth-tabs {
     display: flex;
@@ -62,7 +64,14 @@
     cursor: pointer;
   }
   .auth-tab.active { background: var(--gold); color: #111; }
-  .label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 5px; font-weight: bold; }
+  .label {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-bottom: 5px;
+    font-weight: bold;
+    text-align: left;
+  }
   .input {
     width: 100%;
     padding: 11px 12px;
@@ -77,18 +86,26 @@
     width: 100%;
     padding: 12px 8px;
     border: none;
-    border-radius: 8px;
+    border-radius: 9px;
     background: var(--gold);
     color: #111;
-    font-weight: 800;
+    font-weight: 900;
     font-size: 0.9rem;
     cursor: pointer;
+    transition: transform 0.1s, filter 0.15s;
   }
-  .btn-main:disabled { background: #2c3146 !important; color: var(--muted) !important; cursor: not-allowed; }
+  .btn-main:hover:not(:disabled) { filter: brightness(1.08); }
+  .btn-main:active:not(:disabled) { transform: scale(0.98); }
+  .btn-main:disabled {
+    background: #2c3146 !important;
+    color: var(--muted) !important;
+    cursor: not-allowed;
+  }
   .btn-purple { background: var(--purple) !important; color: #fff !important; }
   .btn-pink { background: var(--pink) !important; color: #fff !important; }
   .btn-red { background: var(--red) !important; color: #fff !important; }
 
+  /* メインコンテナ */
   .app-wrap { width: 100%; max-width: 560px; }
   .header {
     display: flex;
@@ -100,16 +117,16 @@
     border-radius: 12px;
     margin-bottom: 12px;
   }
-  .bal { font-weight: 800; font-size: 0.95rem; }
-  .bal span { color: var(--green); font-size: 1.15rem; }
+  .bal { font-weight: 800; font-size: 0.95rem; margin-top: 2px; }
+  .bal span { color: var(--green); font-size: 1.2rem; font-weight: 900; }
   .mini-btn {
     background: #222638;
     color: var(--text);
     border: 1px solid var(--border);
     padding: 6px 10px;
-    border-radius: 6px;
+    border-radius: 7px;
     font-size: 0.78rem;
-    font-weight: 700;
+    font-weight: 800;
     cursor: pointer;
   }
   .mini-btn:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -121,18 +138,22 @@
   }
   .tab {
     flex: 1;
-    min-width: 72px;
+    min-width: 68px;
     padding: 10px 4px;
     background: var(--card);
     border: 1px solid var(--border);
     color: var(--muted);
     border-radius: 8px;
-    font-weight: 700;
-    font-size: 0.8rem;
+    font-weight: 800;
+    font-size: 0.78rem;
     cursor: pointer;
     text-align: center;
   }
-  .tab.active { background: var(--gold); color: #111; border-color: var(--gold); }
+  .tab.active {
+    background: var(--gold);
+    color: #111;
+    border-color: var(--gold);
+  }
 
   .panel {
     background: var(--card);
@@ -143,9 +164,12 @@
   }
   .msg { margin-top: 10px; font-size: 0.88rem; font-weight: 700; min-height: 22px; }
 
+  /* ==========================================
+     🎰 1/500 RUSH スロット
+     ========================================== */
   @keyframes auraPulse {
     0%, 100% { filter: brightness(1); }
-    50% { filter: brightness(1.22); }
+    50% { filter: brightness(1.24); }
   }
   @keyframes machineShake {
     0%, 100% { transform: translate(0, 0); }
@@ -170,8 +194,8 @@
     background: linear-gradient(180deg, #131624 0%, #090b12 100%);
     border: 3px solid #f8fafc;
     border-radius: 14px;
-    padding: 14px 10px;
-    margin-bottom: 12px;
+    padding: 13px 10px;
+    margin-bottom: 10px;
     box-shadow: 0 0 18px rgba(248, 250, 252, 0.22);
     transition: border-color 0.2s, box-shadow 0.2s, background 0.25s;
   }
@@ -204,8 +228,8 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: rgba(0,0,0,0.45);
-    padding: 6px 12px;
+    background: rgba(0, 0, 0, 0.45);
+    padding: 6px 10px;
     border-radius: 8px;
     font-size: 0.78rem;
     font-weight: 800;
@@ -214,7 +238,7 @@
   .mode-badge {
     padding: 3px 10px;
     border-radius: 999px;
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     font-weight: 900;
     background: #222638;
     color: var(--gold);
@@ -235,7 +259,7 @@
     border: 2px solid #2c3146;
     border-radius: 10px;
     padding: 12px 8px;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
     overflow: hidden;
   }
   .blackout-curtain {
@@ -250,38 +274,38 @@
     font-weight: 900;
   }
   .lcd-banner {
-    font-size: 0.85rem;
+    font-size: 0.84rem;
     font-weight: 900;
     color: var(--gold);
     min-height: 22px;
     margin-bottom: 8px;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.03em;
   }
   .slot-reels {
     display: flex;
     justify-content: center;
     gap: 10px;
-    margin: 6px 0;
+    margin: 4px 0;
   }
   .s-reel {
-    width: 90px;
-    height: 108px;
-    background: linear-gradient(180deg, #1b1f30 0%, #0b0d16 50%, #1b1f30 100%);
+    width: 88px;
+    height: 106px;
+    background: linear-gradient(180deg, #1e2336 0%, #0a0c14 50%, #1e2336 100%);
     border: 2px solid #334155;
     border-radius: 10px;
     color: #f8fafc;
-    font-size: 3.4rem;
+    font-size: 3.3rem;
     font-weight: 900;
     font-family: "Arial Black", Impact, sans-serif;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: inset 0 0 14px rgba(0,0,0,0.9);
+    box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.92);
     transition: transform 0.12s;
   }
   .s-reel.stopped { transform: scale(1.04); border-color: #64748b; }
   .s-reel.locked { animation: reelLockVib 0.08s infinite; border-color: #facc15; }
-  .num-icon { font-size: 2.8rem; }
+  .num-icon { font-size: 2.7rem; }
 
   .rush-stats-row {
     display: flex;
@@ -297,7 +321,7 @@
   .stats-counter-bar {
     display: flex;
     justify-content: space-around;
-    background: rgba(0,0,0,0.35);
+    background: rgba(0, 0, 0, 0.35);
     border: 1px solid var(--border);
     border-radius: 8px;
     padding: 6px 8px;
@@ -316,145 +340,100 @@
     border: 1px solid var(--border);
     border-radius: 8px;
     padding: 9px 10px;
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     color: var(--muted);
     line-height: 1.65;
     text-align: left;
   }
 
-  .gacha-selector {
-    display: flex;
+  /* ==========================================
+     🔮 ボールドロップ（プリンコ風）
+     ========================================== */
+  .ball-board-wrap {
+    background: linear-gradient(180deg, #0b0e18 0%, #05070c 100%);
+    border: 2px solid #334155;
+    border-radius: 14px;
+    padding: 10px 6px 12px;
+    margin-bottom: 12px;
+    box-shadow: 0 0 24px rgba(168, 85, 247, 0.25);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .ball-board-wrap.big-win-glow {
+    border-color: #facc15;
+    box-shadow: 0 0 42px rgba(250, 204, 21, 0.85);
+  }
+  #ball-canvas {
+    width: 100%;
+    max-width: 480px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    border-radius: 8px;
+  }
+  .ball-ctrl-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
     gap: 6px;
-    overflow-x: auto;
-    padding-bottom: 6px;
     margin-bottom: 10px;
   }
-  .gacha-sel-btn {
-    flex: 1;
-    min-width: 140px;
-    padding: 9px 10px;
+  .ball-bet-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .pill-btn {
+    padding: 8px 4px;
     border-radius: 8px;
     border: 1px solid var(--border);
     background: var(--dark);
     color: var(--muted);
     font-weight: 800;
-    font-size: 0.8rem;
+    font-size: 0.76rem;
     cursor: pointer;
-    white-space: nowrap;
   }
-  .gacha-sel-btn.active {
-    background: rgba(245, 185, 66, 0.15);
+  .pill-btn.active {
+    background: rgba(245, 185, 66, 0.18);
     border-color: var(--gold);
     color: var(--gold);
   }
-
-  .gacha-stage {
-    min-height: 155px;
-    background: var(--dark);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 14px 8px;
-    margin-bottom: 12px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+  .pill-btn.risk-low.active {
+    background: rgba(16, 185, 129, 0.2);
+    border-color: var(--green);
+    color: #34d399;
   }
-  .gacha-box-icon { font-size: 4rem; transition: transform 0.1s; }
-  @keyframes shake {
-    0%, 100% { transform: rotate(0deg) scale(1.05); }
-    25% { transform: rotate(-12deg) scale(1.1); }
-    75% { transform: rotate(12deg) scale(1.1); }
-  }
-  .shaking { animation: shake 0.18s infinite; }
-
-  .gacha-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 6px;
-    width: 100%;
-  }
-  .gacha-summary-list {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    width: 100%;
-  }
-  .gacha-card {
-    background: #171a26;
-    border: 2px solid var(--border);
-    border-radius: 8px;
-    padding: 7px 8px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    text-align: left;
-    font-size: 0.78rem;
-    font-weight: 800;
-  }
-  .gacha-card .emoji { font-size: 1.5rem; flex-shrink: 0; }
-  .rarity-MISS { border-color: #334155; color: var(--muted); }
-  .rarity-3等 { border-color: var(--blue); color: #60a5fa; box-shadow: 0 0 8px rgba(59,130,246,0.25); }
-  .rarity-2等 { border-color: var(--purple); color: #c084fc; box-shadow: 0 0 12px rgba(168,85,247,0.4); }
-  .rarity-1等 {
+  .pill-btn.risk-mid.active {
+    background: rgba(245, 185, 66, 0.2);
     border-color: var(--gold);
-    background: linear-gradient(135deg, rgba(245,185,66,0.28), rgba(244,63,94,0.25));
     color: #fde047;
-    box-shadow: 0 0 18px rgba(245,185,66,0.7);
   }
-
-  .gacha-rates {
-    background: var(--dark);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 10px 12px;
-    margin-bottom: 12px;
-    font-size: 0.78rem;
+  .pill-btn.risk-high.active {
+    background: rgba(239, 68, 68, 0.22);
+    border-color: #ef4444;
+    color: #f87171;
+  }
+  .ball-history-bar {
+    display: flex;
+    gap: 5px;
+    padding: 4px 2px;
+    margin-top: 8px;
+    min-height: 28px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .mult-chip {
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 900;
+    background: #1e2235;
     color: var(--muted);
-    line-height: 1.7;
-    text-align: left;
+    border: 1px solid #334155;
   }
-  .gacha-btns {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-  }
+  .mult-chip.win { background: rgba(16, 185, 129, 0.2); border-color: var(--green); color: #34d399; }
+  .mult-chip.jackpot { background: rgba(250, 204, 21, 0.25); border-color: #facc15; color: #fde047; }
 
-  .inv-box {
-    margin-top: 14px;
-    background: var(--dark);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 12px;
-    text-align: left;
-  }
-  .inv-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 8px;
-    font-size: 0.85rem;
-    font-weight: 800;
-    color: var(--gold);
-  }
-  .inv-list {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    max-height: 220px;
-    overflow-y: auto;
-  }
-  .inv-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: #171a26;
-    border: 1px solid var(--border);
-    padding: 7px 10px;
-    border-radius: 7px;
-    font-size: 0.8rem;
-  }
-
+  /* ランキング & 管理画面 */
   .rank-list {
     display: flex;
     flex-direction: column;
@@ -488,7 +467,7 @@
     border-radius: 8px;
     padding: 8px;
     text-align: left;
-    margin-top: 12px;
+    margin-top: 10px;
     font-size: 0.82rem;
   }
   .user-row {
@@ -504,6 +483,18 @@
     border-bottom: 1px solid #1a1e2e;
     font-size: 0.74rem;
     line-height: 1.45;
+  }
+  .player-summary-card {
+    background: var(--dark);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 6px;
+    margin-top: 8px;
+    font-size: 0.74rem;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    text-align: center;
   }
 </style>
 </head>
@@ -547,13 +538,13 @@
 
   <div class="tabs">
     <button class="tab active" onclick="tab('slot', this)">🎰 スロット</button>
-    <button class="tab" onclick="tab('gacha', this)">🎁 ガチャ</button>
+    <button class="tab" onclick="tab('balldrop', this)">🔮 ボールドロップ</button>
     <button class="tab" onclick="tab('ranking', this)">🏆 順位</button>
     <button class="tab" id="dep-tab-btn" onclick="tab('deposit', this)">💰 入出金</button>
     <button class="tab hidden" id="admin-tab-btn" style="color:var(--gold);" onclick="tab('admin', this)">👑 管理</button>
   </div>
 
-  <!-- 1. オリジナル 1/500 RUSH スロット -->
+  <!-- 1. オリジナル 1/500 RUSH スロット（RTP 約96.0%） -->
   <div id="slot" class="panel">
     <div class="slot-machine aura-white" id="slot-machine">
       <div class="slot-top-bar">
@@ -583,7 +574,7 @@
 
       <div id="slot-normal-ctrl">
         <div class="slot-btn-row">
-          <button class="btn-main" id="slot-spin-btn" onclick="spinNormalSlot()">🎰 1回転 (10万 n)</button>
+          <button class="btn-main" id="slot-spin-btn" onclick="spinNormalSlot(false)">🎰 1回転 (10万n)</button>
           <button class="btn-main btn-purple" id="auto-until-hit-btn" onclick="toggleAutoUntilHit()">⚡ 当たるまでオート</button>
         </div>
       </div>
@@ -596,46 +587,52 @@
 
       <div id="slot-rush-ctrl" class="hidden">
         <button class="btn-main btn-red" id="slot-rush-btn" onclick="spinRushMode()" style="font-size:1rem; padding:14px;">
-          🔥 RUSH継続ジャッジ (継続率 80% / 無料)
+          🔥 RUSH継続ジャッジ (継続率 72%＋Vストック / 無料)
         </button>
       </div>
     </div>
 
     <div class="spec-box">
-      <div>🎰 <strong>機種スペック（1回転 100,000 n / 図柄 1〜9）</strong></div>
+      <div>🎰 <strong>機種スペック（1回転 100,000 n ／ 理論還元率 約96.0%）</strong></div>
       <div>・外枠期待度：<strong>白</strong> ＜ <strong style="color:#60a5fa;">青(15%)</strong> ＜ <strong style="color:#34d399;">緑(30%)</strong> ＜ <strong style="color:#f472b6;">ピンク(50%)</strong> ＜ <strong style="color:#f87171;">赤(70%)</strong> ＜ <strong style="color:#facc15;">金(90%)</strong></div>
-      <div>・リーチ期待度：<strong>1・2</strong> ＜ <strong>3・4</strong> ＜ <strong>5・6</strong> ＜ <strong style="color:#f472b6;">8(45%)</strong> ＜ <strong style="color:#f87171;">9(65%)</strong> ＜ <strong style="color:#facc15;">7(濃厚)</strong></div>
-      <div>・初当たり確率：<strong>1 / 500</strong>（出玉 <strong>1,500万 n</strong> ／ <strong style="color:#facc15;">「7」揃いはRUSH直行濃厚！</strong>）</div>
-      <div>・RUSH：<strong>50%突入（7揃いは100%）・80%継続（2,000万 n）</strong></div>
+      <div>・リーチ期待度：<strong>1・2</strong> ＜ <strong>3・4</strong> ＜ <strong>5・6</strong> ＜ <strong style="color:#f472b6;">8(45%)</strong> ＜ <strong style="color:#f87171;">9(65%)</strong> ＜ <strong style="color:#facc15;">7(RUSH直行濃厚)</strong></div>
+      <div>・初当たり：<strong>1 / 500</strong>（<strong>1,000万 n</strong>） ／ RUSH：<strong>72%継続＋Vストック（1,380万 n）</strong></div>
     </div>
 
     <div class="msg" id="slot-msg"></div>
   </div>
 
-  <!-- 2. 複数対応ガチャ画面 -->
-  <div id="gacha" class="panel hidden">
-    <div class="gacha-selector" id="gacha-selector"></div>
-    <h3 id="gacha-title" style="margin:0 0 10px; color:var(--gold);"></h3>
-    <div class="gacha-stage" id="gacha-stage"></div>
-    <div class="gacha-rates" id="gacha-rate-box"></div>
-
-    <div class="gacha-btns">
-      <button class="btn-main gacha-pull-btn" id="gacha-btn-1" onclick="pullGacha(1)"></button>
-      <button class="btn-main btn-purple gacha-pull-btn" id="gacha-btn-10" onclick="pullGacha(10)"></button>
-      <button class="btn-main btn-pink gacha-pull-btn" id="gacha-btn-100" onclick="pullGacha(100)"></button>
-      <button class="btn-main btn-red gacha-pull-btn" id="gacha-btn-1000" onclick="pullGacha(1000)"></button>
-    </div>
-    <div class="msg" id="gacha-msg"></div>
-
-    <div class="inv-box">
-      <div class="inv-header">
-        <span>🎒 当選アイテム（未受取）</span>
-        <button class="mini-btn" style="border-color:var(--green); color:var(--green);" onclick="claimAllItems()">📦 まとめて受取申請</button>
+  <!-- 2. 🔮 ボールドロップ（プリンコ風・理論還元率 96.0%） -->
+  <div id="balldrop" class="panel hidden">
+    <div class="ball-board-wrap" id="ball-board-wrap">
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:0 8px 6px; font-size:0.76rem; color:var(--muted);">
+        <span>🔮 <strong style="color:var(--gold);">BALL DROP</strong>（10段 ／ 理論RTP <strong style="color:var(--green);">96.0%</strong>）</span>
+        <span>落下中: <strong id="active-balls-count" style="color:#fff;">0</strong> 球</span>
       </div>
-      <div class="inv-list" id="inv-list">
-        <div style="color:var(--muted); font-size:0.78rem; text-align:center; padding:10px;">まだアイテムがありません</div>
-      </div>
+      <canvas id="ball-canvas" width="460" height="365"></canvas>
+      <div class="ball-history-bar" id="ball-history"></div>
     </div>
+
+    <label class="label">リスク設定（全モード理論還元率 96.0%）</label>
+    <div class="ball-ctrl-grid">
+      <button class="pill-btn risk-low" id="risk-btn-low" onclick="setBallRisk('low')">🟢 低リスク (最大6倍)</button>
+      <button class="pill-btn risk-mid active" id="risk-btn-mid" onclick="setBallRisk('mid')">🟡 中リスク (最大18倍)</button>
+      <button class="pill-btn risk-high" id="risk-btn-high" onclick="setBallRisk('high')">🔴 高リスク (最大80倍)</button>
+    </div>
+
+    <label class="label">1球あたりのBET額</label>
+    <div class="ball-bet-grid">
+      <button class="pill-btn active" id="bet-btn-100000" onclick="setBallBet(100000)">10万 n</button>
+      <button class="pill-btn" id="bet-btn-500000" onclick="setBallBet(500000)">50万 n</button>
+      <button class="pill-btn" id="bet-btn-1000000" onclick="setBallBet(1000000)">100万 n</button>
+      <button class="pill-btn" id="bet-btn-5000000" onclick="setBallBet(5000000)">500万 n</button>
+    </div>
+
+    <div class="slot-btn-row">
+      <button class="btn-main" id="ball-drop-1-btn" onclick="dropBalls(1)">🔮 1球ドロップ (10万 n)</button>
+      <button class="btn-main btn-pink" id="ball-drop-5-btn" onclick="dropBalls(5)">🔥 5連ドロップ (50万 n)</button>
+    </div>
+    <div class="msg" id="ball-msg"></div>
   </div>
 
   <!-- 3. 所持金ランキング -->
@@ -650,48 +647,64 @@
   <!-- 4. 入出金申請 -->
   <div id="deposit" class="panel hidden">
     <h3 style="margin-top:0; color:var(--gold);">💰 入金・出金申請</h3>
-    <label class="label" style="text-align:left;">申請タイプ</label>
+    <label class="label">申請タイプ</label>
     <select id="req-type" class="input">
       <option value="💰 入金申請">💰 入金（マイクラ → カジノ）</option>
       <option value="💸 出金申請">💸 出金（カジノ → マイクラ）</option>
     </select>
-    <label class="label" style="text-align:left;">金額 (n)</label>
+    <label class="label">金額 (n)</label>
     <input id="req-amount" type="number" class="input" value="100000" min="1000">
     <button class="btn-main" id="req-btn" onclick="sendDepositNotice()">📩 運営に通知を送る</button>
     <div class="msg" id="req-msg"></div>
   </div>
 
-  <!-- 5. 運営専用管理パネル（残高操作＋全プレイヤー監査ログ閲覧） -->
+  <!-- 5. 運営専用管理パネル（残高操作＋プレイヤー個別収支ログ・RTP分析） -->
   <div id="admin" class="panel hidden">
     <h3 style="margin-top:0; color:var(--gold);">👑 運営用：残高操作</h3>
-    <label class="label" style="text-align:left;">対象プレイヤーのMCID</label>
+    <label class="label">対象プレイヤーのMCID</label>
     <input id="adm-target" class="input" placeholder="下のリストからタップでも選択可">
-    <label class="label" style="text-align:left;">増減金額（減らす場合はマイナス -100000）</label>
+    <label class="label">増減金額（減らす場合はマイナス -100000）</label>
     <input id="adm-amount" type="number" class="input" value="100000">
     <button class="btn-main" onclick="adminAddBalance()">✅ 残高を反映する</button>
     <div class="msg" id="adm-msg"></div>
     <div class="user-list" id="adm-user-list">読み込み中...</div>
 
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px;">
-      <strong style="color:var(--gold); font-size:0.86rem;">📜 収支・操作ログ（最新100件）</strong>
+    <!-- 📜 プレイヤー別・個別収支ログ管理 -->
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:18px; margin-bottom:6px;">
+      <strong style="color:var(--gold); font-size:0.86rem;">📜 プレイヤー別 収支・行動ログ</strong>
       <div style="display:flex; gap:6px;">
         <button class="mini-btn" onclick="loadCasinoLogs()">🔄 更新</button>
         <button class="mini-btn" style="border-color:var(--green); color:var(--green);" onclick="downloadLogsCsv()">📥 CSV保存</button>
       </div>
     </div>
-    <div class="user-list" id="adm-log-list" style="max-height:260px;">読み込み中...</div>
+
+    <select id="log-player-filter" class="input" style="margin-bottom:0; padding:8px 10px; font-size:0.85rem;" onchange="loadCasinoLogs()">
+      <option value="ALL">👥 全プレイヤー表示（最新200件）</option>
+    </select>
+
+    <div class="player-summary-card">
+      <div>件数<br><strong id="sum-count" style="color:#fff;">0</strong>件</div>
+      <div>総賭け額<br><strong id="sum-spent" style="color:var(--red);">0</strong>n</div>
+      <div>総獲得額<br><strong id="sum-earned" style="color:var(--green);">0</strong>n</div>
+      <div>実測RTP<br><strong id="sum-rtp" style="color:var(--gold);">-</strong></div>
+    </div>
+
+    <div class="user-list" id="adm-log-list" style="max-height:280px;">読み込み中...</div>
   </div>
 </div>
 
 <script>
+  // ==========================================
+  // 🎛️ 演出ON/OFFスイッチ（いらない演出は false にするだけで抜けます）
+  // ==========================================
   const SLOT_EFFECT_CONFIG = {
-    auraStepUp:    true,
-    blackout:      true,
-    revival:       true,
-    shakeAndLock:  true,
-    rushHeartbeat: true,
-    vStock:        true,
-    statsCounter:  true
+    auraStepUp:    true, // ⚡ オーラ段階昇格
+    blackout:      true, // 🌑 ブラックアウトフリーズ
+    revival:       true, // 🔄 復活逆回転
+    shakeAndLock:  true, // 📳 液晶シェイク＆リールロック
+    rushHeartbeat: true, // 💓 50%ジャッジの鼓動演出
+    vStock:        true, // 🌈 RUSH中の次回継続濃厚（Vストック）
+    statsCounter:  true  // 📊 ハマリ回転数＆最高記録バー表示
   };
 
   const SUPABASE_URL = "https://vjbejlzlddraniyqmbvr.supabase.co";
@@ -699,6 +712,9 @@
   const ADMIN_MCID = "Smile2525";
   const DISCORD_WEBHOOK_URL = "https://discordapp.com/api/webhooks/1572943820801187894/HYVqA-1kalJ8pH0WCglX-y4Zrch2GKgpdsuNTxHJjZ_x339j_cWXUu9t6Ep__97kQuPU";
 
+  // ==========================================
+  // 🔊 Web Audio API 効果音エンジン
+  // ==========================================
   let soundEnabled = true;
   let audioCtx = null;
 
@@ -819,27 +835,21 @@
     playTone(75, "sine", 0.18, 0.35, 0.16, 36);
   }
 
-  const SLOT_SPIN_COST     = 100000;
-  const SLOT_HIT_PROB      = 1 / 500;
-  const SLOT_FIRST_PAYOUT  = 15000000;
-  const SLOT_RUSH_ENTRY    = 0.50;
-  const SLOT_RUSH_KEEP     = 0.80;
-  const SLOT_RUSH_PAYOUT   = 20000000;
+  function playPegPlink(row) {
+    const freq = 420 + row * 48;
+    playTone(freq, "sine", 0.07, 0.11, 0, freq * 1.15);
+  }
 
-  const GACHA_POOLS = [
-    {
-      id: "ring",
-      title: "💍 久遠のマリッジリングガチャ",
-      icon: "💍",
-      unitCost: 100000,
-      items: [
-        { rarity: "1等",  emoji: "💍", name: "久遠のマリッジリング", rate: 0.0125,  isMiss: false },
-        { rarity: "MISS", emoji: "💀", name: "ハズレ",               rate: 99.9875, isMiss: true  }
-      ]
+  function playPocketWinSound(mult) {
+    if (mult >= 12) {
+      playBigHitSound();
+    } else if (mult >= 1) {
+      playTone(587.33, "triangle", 0.12, 0.16, 0);
+      playTone(880, "triangle", 0.18, 0.18, 0.07);
+    } else {
+      playTone(240, "sine", 0.12, 0.1, 0, 160);
     }
-  ];
-
-  let currentPoolIndex = 0;
+  }
 
   function formatJpUnit(num) {
     if (num >= 100000000) return (num / 100000000) + "億";
@@ -847,45 +857,9 @@
     return num.toLocaleString();
   }
 
-  function renderGachaSelector() {
-    const selBox = document.getElementById("gacha-selector");
-    selBox.innerHTML = GACHA_POOLS.map((p, idx) => `
-      <button class="gacha-sel-btn ${idx === currentPoolIndex ? "active" : ""}" onclick="selectGachaPool(${idx})">
-        ${p.title}
-      </button>
-    `).join("");
-  }
-
-  function selectGachaPool(idx) {
-    if (isPullingGacha) return;
-    currentPoolIndex = idx;
-    renderGachaSelector();
-    updateGachaPoolUI();
-  }
-
-  function updateGachaPoolUI() {
-    const pool = GACHA_POOLS[currentPoolIndex];
-    document.getElementById("gacha-title").innerText = pool.title;
-    document.getElementById("gacha-stage").innerHTML = `
-      <div class="gacha-box-icon">${pool.icon}</div>
-      <div style="font-size:0.84rem; color:var(--muted); margin-top:6px;">
-        1回 ${formatJpUnit(pool.unitCost)} n
-      </div>
-    `;
-    document.getElementById("gacha-rate-box").innerHTML = pool.items.map(it =>
-      `<div>${it.emoji} <strong>[${it.rarity === "MISS" ? "ハズレ" : it.rarity}]</strong> ${it.name} ： <strong>${it.rate}%</strong></div>`
-    ).join("");
-
-    document.getElementById("gacha-btn-1").innerText = `🎲 1回 (${formatJpUnit(pool.unitCost)} n)`;
-    document.getElementById("gacha-btn-10").innerText = `✨ 10連 (${formatJpUnit(pool.unitCost * 10)} n)`;
-    document.getElementById("gacha-btn-100").innerText = `🔥 100連 (${formatJpUnit(pool.unitCost * 100)} n)`;
-    document.getElementById("gacha-btn-1000").innerText = `👑 1000連 (${formatJpUnit(pool.unitCost * 1000)} n)`;
-    document.getElementById("gacha-msg").innerText = "";
-  }
-
-  renderGachaSelector();
-  updateGachaPoolUI();
-
+  // ==========================================
+  // 🔐 Supabase 認証＆安全な残高更新（RPC）
+  // ==========================================
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   const ME_KEY = "rpg_casino_cloud_mcid";
   let authMode = "login";
@@ -952,7 +926,7 @@
       document.getElementById("stats-counter-bar").classList.add("hidden");
     }
     loadSlotStats();
-    renderInventory();
+    drawBallBoard();
     await refreshBalance();
   }
 
@@ -1000,7 +974,8 @@
   function tab(name, btn) {
     document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
     if (btn) btn.classList.add("active");
-    ["slot", "gacha", "ranking", "deposit", "admin"].forEach(t => document.getElementById(t).classList.toggle("hidden", t !== name));
+    ["slot", "balldrop", "ranking", "deposit", "admin"].forEach(t => document.getElementById(t).classList.toggle("hidden", t !== name));
+    if (name === "balldrop") drawBallBoard();
     if (name === "ranking") loadRanking();
     if (name === "admin") {
       loadAllUsers();
@@ -1009,8 +984,15 @@
   }
 
   // ==========================================
-  // 🎰 オリジナル 1/500 RUSH スロット（「7」揃いはRUSH直行濃厚）
+  // 🎰 1/500 RUSH スロット（理論還元率 約96.0% チューニング）
   // ==========================================
+  const SLOT_SPIN_COST    = 100000;
+  const SLOT_HIT_PROB     = 1 / 500;
+  const SLOT_FIRST_PAYOUT = 10000000;
+  const SLOT_RUSH_ENTRY   = 0.50;
+  const SLOT_RUSH_KEEP    = 0.72;
+  const SLOT_RUSH_PAYOUT  = 13800000;
+
   const NUM_SYMS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
   const AURA_ORDER = ["white", "blue", "green", "pink", "red", "gold"];
   let slotState = "normal";
@@ -1052,9 +1034,7 @@
     const el = document.getElementById(id);
     el.innerText = val;
     el.className = "s-reel" + (stopped ? " stopped" : "") + (locked ? " locked" : "");
-    if (isNaN(Number(val))) {
-      el.classList.add("num-icon");
-    }
+    if (isNaN(Number(val))) el.classList.add("num-icon");
   }
 
   function setMachineAura(color) {
@@ -1156,7 +1136,7 @@
         machine.classList.add("v-stock-active");
         badge.innerText = "🌈 Vストック保有 (次回継続濃厚！)";
       } else {
-        badge.innerText = "🔥 RUSH MODE (80%継続)";
+        badge.innerText = "🔥 RUSH MODE (72%継続＋V)";
       }
       rushCtrl.classList.remove("hidden");
       rushStats.classList.remove("hidden");
@@ -1244,7 +1224,6 @@
     const banner = document.getElementById("slot-banner");
     const machine = document.getElementById("slot-machine");
 
-    // 回転前にボタンロックして2重送信を防止し、DB側で残高減算＋ロック実行
     setSlotUIState("spinning");
     const betRes = await updateCloudBalance(-SLOT_SPIN_COST, "slot_bet", "通常スロット1回転");
     if (!betRes.ok) {
@@ -1264,7 +1243,7 @@
     const isHit = Math.random() < SLOT_HIT_PROB;
     const finalAura = rollAuraColor(isHit);
 
-    const triggerBlackout = isHit && SLOT_EFFECT_CONFIG.blackout && (Math.random() < 0.12);
+    const triggerBlackout = isHit && SLOT_EFFECT_CONFIG.blackout && (Math.random() < 0.14);
     if (triggerBlackout) {
       isAutoUntilHit = false;
       updateAutoButtonUI();
@@ -1296,7 +1275,7 @@
     const isHot = isHit || isReach || finalAura !== "white";
     const isSuperHot = isHit || isHighNumReach || finalAura === "pink" || finalAura === "red" || finalAura === "gold";
 
-    const triggerRevival = isHit && SLOT_EFFECT_CONFIG.revival && !willStepUp && (Math.random() < 0.18);
+    const triggerRevival = isHit && SLOT_EFFECT_CONFIG.revival && !willStepUp && (Math.random() < 0.22);
 
     let target1, target2, target3;
     if (isHit) {
@@ -1508,7 +1487,7 @@
           ? "🌈 50%突破 ＋ Vストック獲得！！（次回継続濃厚！）"
           : "🔥 50%突破！！ RUSH MODE 突入！！";
         msg.style.color = "var(--gold)";
-        msg.innerText = "🔥 RUSH突入おめでとう！80%継続で1回ごとに2,000万n獲得！";
+        msg.innerText = `🔥 RUSH突入おめでとう！継続ごとに ${SLOT_RUSH_PAYOUT.toLocaleString()} n 獲得！`;
         setSlotUIState("rush");
       } else {
         playMissSound();
@@ -1517,9 +1496,9 @@
         renderReelCell("sr2", "2", true);
         renderReelCell("sr3", "6", true);
         banner.style.color = "var(--muted)";
-        banner.innerText = "通常モードへ戻りました（初当たり 1,500万n 獲得済み）";
+        banner.innerText = `通常モードへ戻りました（初当たり ${SLOT_FIRST_PAYOUT.toLocaleString()} n 獲得済み）`;
         msg.style.color = "var(--muted)";
-        msg.innerText = "💥 50%失敗... 通常モードに戻ります（1,500万n獲得）";
+        msg.innerText = `💥 50%失敗... 通常モードに戻ります（${SLOT_FIRST_PAYOUT.toLocaleString()} n 獲得）`;
         setSlotUIState("normal");
       }
     }, judgeDuration);
@@ -1533,7 +1512,7 @@
     const msg = document.getElementById("slot-msg");
     btn.disabled = true;
     banner.style.color = "#fda4af";
-    banner.innerText = hasVStock ? "🌈 Vストック解放中...！！" : "🔥 80%継続ジャッジ中...";
+    banner.innerText = hasVStock ? "🌈 Vストック解放中...！！" : "🔥 RUSH継続ジャッジ中...";
 
     let idx = 0;
     const iv = setInterval(() => {
@@ -1587,206 +1566,323 @@
   }
 
   // ==========================================
-  // 🎁 マイクラRPGアイテムガチャ＆インベントリロジック
+  // 🔮 ボールドロップ（プリンコ風・理論還元率 96.0%）
   // ==========================================
-  let isPullingGacha = false;
+  const BALL_ROWS = 10;
+  const RISK_TABLES = {
+    low:  [6, 2.6, 1.4, 1.1, 0.9, 0.6, 0.9, 1.1, 1.4, 2.6, 6],     // RTP 96.02%
+    mid:  [18, 5.5, 2.45, 1.1, 0.6, 0.4, 0.6, 1.1, 2.45, 5.5, 18], // RTP 96.03%
+    high: [80, 12, 2.65, 0.7, 0.3, 0.2, 0.3, 0.7, 2.65, 12, 80]    // RTP 95.99%
+  };
 
-  function getInvKey() { return "rpg_casino_inv_" + me; }
-  function loadInventory() {
-    try { return JSON.parse(localStorage.getItem(getInvKey()) || "{}"); } catch (e) { return {}; }
-  }
-  function saveInventory(inv) {
-    localStorage.setItem(getInvKey(), JSON.stringify(inv));
-    renderInventory();
-  }
+  let ballRisk = "mid";
+  let ballBet = 100000;
+  let activeBalls = [];
+  let pegGlows = {};
+  let bucketFlash = {};
+  let animRunning = false;
 
-  function renderInventory() {
-    const inv = loadInventory();
-    const box = document.getElementById("inv-list");
-    const entries = Object.entries(inv).filter(([, count]) => count > 0);
-    if (entries.length === 0) {
-      box.innerHTML = `<div style="color:var(--muted); font-size:0.78rem; text-align:center; padding:10px;">まだ未受取のアイテムがありません</div>`;
-      return;
-    }
-    box.innerHTML = entries.map(([label, count]) => `
-      <div class="inv-row">
-        <span><strong>${label}</strong> × ${count}</span>
-        <button class="mini-btn" style="border-color:var(--gold); color:var(--gold);" onclick="claimSingleItem('${label}')">📩 受取申請</button>
-      </div>
-    `).join("");
+  function setBallRisk(risk) {
+    ballRisk = risk;
+    ["low", "mid", "high"].forEach(r => {
+      document.getElementById(`risk-btn-${r}`).classList.toggle("active", r === risk);
+    });
+    drawBallBoard();
   }
 
-  function rollSingleGacha(pool) {
-    const r = Math.random() * 100;
-    let acc = 0;
-    for (const item of pool.items) {
-      acc += item.rate;
-      if (r < acc) return item;
-    }
-    return pool.items[pool.items.length - 1];
+  function setBallBet(amount) {
+    ballBet = amount;
+    [100000, 500000, 1000000, 5000000].forEach(b => {
+      document.getElementById(`bet-btn-${b}`).classList.toggle("active", b === amount);
+    });
+    document.getElementById("ball-drop-1-btn").innerText = `🔮 1球ドロップ (${formatJpUnit(amount)} n)`;
+    document.getElementById("ball-drop-5-btn").innerText = `🔥 5連ドロップ (${formatJpUnit(amount * 5)} n)`;
   }
 
-  function setPullButtonsDisabled(disabled) {
-    document.querySelectorAll(".gacha-pull-btn").forEach(b => b.disabled = disabled);
+  function getPegCoords(row, col, W) {
+    const topY = 44;
+    const rowStepY = 26;
+    const colStepX = 36;
+    const pinsInRow = row + 3;
+    const rowWidth = (pinsInRow - 1) * colStepX;
+    const startX = W / 2 - rowWidth / 2;
+    return {
+      x: startX + col * colStepX,
+      y: topY + row * rowStepY
+    };
   }
 
-  async function pullGacha(times) {
-    if (isPullingGacha) return;
+  function getBucketCoords(idx, W) {
+    const count = 11;
+    const colStepX = 36;
+    const totalW = count * colStepX;
+    const startX = W / 2 - totalW / 2;
+    return {
+      x: startX + idx * colStepX + 2,
+      y: 318,
+      w: colStepX - 4,
+      h: 34,
+      centerX: startX + (idx + 0.5) * colStepX
+    };
+  }
+
+  function dropBalls(count) {
     initAudio();
-    const pool = GACHA_POOLS[currentPoolIndex];
-    const cost = pool.unitCost * times;
-    const msg = document.getElementById("gacha-msg");
-    const stage = document.getElementById("gacha-stage");
+    const msg = document.getElementById("ball-msg");
+    const totalCost = ballBet * count;
 
-    isPullingGacha = true;
-    setPullButtonsDisabled(true);
-
-    const payRes = await updateCloudBalance(-cost, "gacha_pull", `${pool.title} ${times}連`);
-    if (!payRes.ok) {
-      isPullingGacha = false;
-      setPullButtonsDisabled(false);
+    if (myBalance < totalCost) {
       msg.style.color = "var(--red)";
-      msg.innerText = `残高不足です（${cost.toLocaleString()} n 必要）`;
+      msg.innerText = `残高不足です（必要額: ${totalCost.toLocaleString()} n）`;
       return;
     }
 
-    msg.style.color = "var(--muted)";
-    msg.innerText = `${times}連抽選中...`;
-    stage.innerHTML = `<div class="gacha-box-icon shaking">${pool.icon}</div><div style="font-size:0.85rem; color:var(--gold); margin-top:6px;">${times}連 開封中...</div>`;
+    msg.innerText = "";
+    for (let i = 0; i < count; i++) {
+      setTimeout(() => {
+        spawnSingleBall();
+      }, i * 190);
+    }
+  }
 
-    let gStep = 0;
-    const gIv = setInterval(() => {
-      playTone(360 + gStep * 50, "triangle", 0.06, 0.12);
-      gStep++;
-    }, 95);
+  async function spawnSingleBall() {
+    const bet = ballBet;
+    const risk = ballRisk;
+    const table = RISK_TABLES[risk];
 
-    setTimeout(async () => {
-      clearInterval(gIv);
-      const results = [];
-      const inv = loadInventory();
-      let hitCount = 0;
-      const summaryMap = {};
-      const wonItemsMap = {};
+    const betRes = await updateCloudBalance(-bet, "ball_bet", `ボールドロップ(${risk}) 1球`);
+    if (!betRes.ok) {
+      const msg = document.getElementById("ball-msg");
+      msg.style.color = "var(--red)";
+      msg.innerText = `残高不足です（${bet.toLocaleString()} n 必要）`;
+      return;
+    }
 
-      for (let i = 0; i < times; i++) {
-        const item = rollSingleGacha(pool);
-        results.push(item);
-        const key = `${item.rarity}|${item.emoji}|${item.name}|${item.isMiss}`;
-        summaryMap[key] = (summaryMap[key] || 0) + 1;
+    const dirs = [];
+    let bucketIdx = 0;
+    for (let r = 0; r < BALL_ROWS; r++) {
+      const d = Math.random() < 0.5 ? 1 : 0;
+      dirs.push(d);
+      bucketIdx += d;
+    }
 
-        if (!item.isMiss) {
-          hitCount++;
-          const label = `${item.emoji} [${item.rarity}] ${item.name}`;
-          inv[label] = (inv[label] || 0) + 1;
-          wonItemsMap[label] = (wonItemsMap[label] || 0) + 1;
+    const mult = table[bucketIdx];
+    const payout = Math.floor(bet * mult);
+    const W = 460;
+
+    const waypoints = [{ x: W / 2 + (Math.random() - 0.5) * 6, y: 16 }];
+    let rightCount = 0;
+    for (let r = 0; r < BALL_ROWS; r++) {
+      const pegPos = getPegCoords(r, rightCount + 1, W);
+      waypoints.push({
+        x: pegPos.x,
+        y: pegPos.y - 6,
+        pegKey: `${r}-${rightCount + 1}`,
+        row: r
+      });
+      rightCount += dirs[r];
+    }
+    const bucketPos = getBucketCoords(bucketIdx, W);
+    waypoints.push({
+      x: bucketPos.centerX,
+      y: bucketPos.y + 10,
+      isEnd: true
+    });
+
+    activeBalls.push({
+      waypoints,
+      segIdx: 0,
+      segT: 0,
+      x: waypoints[0].x,
+      y: waypoints[0].y,
+      bet,
+      risk,
+      mult,
+      payout,
+      bucketIdx,
+      color: risk === "high" ? "#f43f5e" : (risk === "mid" ? "#facc15" : "#34d399")
+    });
+
+    document.getElementById("active-balls-count").innerText = activeBalls.length;
+    if (!animRunning) {
+      animRunning = true;
+      requestAnimationFrame(updateBallLoop);
+    }
+  }
+
+  function updateBallLoop() {
+    const stillActive = [];
+    for (const b of activeBalls) {
+      b.segT += 0.14;
+      if (b.segT >= 1) {
+        b.segT = 0;
+        b.segIdx++;
+        const reached = b.waypoints[b.segIdx];
+        if (reached && reached.pegKey) {
+          pegGlows[reached.pegKey] = 1.0;
+          playPegPlink(reached.row);
+        }
+        if (b.segIdx >= b.waypoints.length - 1) {
+          onBallLanded(b);
+          continue;
         }
       }
-      saveInventory(inv);
 
-      if (hitCount > 0) {
-        playBigHitSound();
-        const wonLines = Object.entries(wonItemsMap).map(([label, cnt]) => `・**${label}** × ${cnt}`).join("\n");
-        const winNotice = `━━━━━━━━━━━━━━\n**🎊 ガチャ当選通知（1等当選）**\n👤 MCID: \`${me}\`\n🎰 ガチャ: ${pool.title}（${times}連）\n${wonLines}\n━━━━━━━━━━━━━━`;
-        notifyDiscord(winNotice);
-      } else {
-        playMissSound();
-      }
+      const p0 = b.waypoints[b.segIdx];
+      const p1 = b.waypoints[b.segIdx + 1];
+      const t = b.segT;
+      b.x = p0.x + (p1.x - p0.x) * t;
+      const arc = Math.sin(t * Math.PI) * 9;
+      b.y = p0.y + (p1.y - p0.y) * t - arc;
+      stillActive.push(b);
+    }
 
-      if (times === 1) {
-        const it = results[0];
-        stage.innerHTML = `
-          <div class="gacha-card rarity-${it.rarity}" style="width:250px; padding:14px; justify-content:center;">
-            <div class="emoji" style="font-size:2.4rem;">${it.emoji}</div>
-            <div>
-              <div style="font-size:0.75rem;">[${it.rarity === "MISS" ? "ハズレ" : it.rarity}]</div>
-              <div style="font-size:0.95rem; margin-top:2px;">${it.name}</div>
-            </div>
-          </div>
-        `;
-      } else if (times === 10) {
-        stage.innerHTML = `<div class="gacha-grid">` + results.map(it => `
-          <div class="gacha-card rarity-${it.rarity}">
-            <div class="emoji">${it.emoji}</div>
-            <div>
-              <div style="font-size:0.65rem;">[${it.rarity === "MISS" ? "ハズレ" : it.rarity}]</div>
-              <div>${it.name}</div>
-            </div>
-          </div>
-        `).join("") + `</div>`;
-      } else {
-        const rows = pool.items.map(it => {
-          const key = `${it.rarity}|${it.emoji}|${it.name}|it.isMiss}`;
-          const cnt = summaryMap[key] || 0;
-          if (cnt === 0) return "";
-          return `
-            <div class="gacha-card rarity-${it.rarity}" style="justify-content:space-between; padding:9px 12px;">
-              <div style="display:flex; align-items:center; gap:8px;">
-                <span class="emoji">${it.emoji}</span>
-                <span>[${it.rarity === "MISS" ? "ハズレ" : it.rarity}] ${it.name}</span>
-              </div>
-              <span style="font-size:0.95rem;">× ${cnt.toLocaleString()}</span>
-            </div>
-          `;
-        }).join("");
-        stage.innerHTML = `<div class="gacha-summary-list">${rows}</div>`;
-      }
+    activeBalls = stillActive;
+    document.getElementById("active-balls-count").innerText = activeBalls.length;
 
-      if (hitCount > 0) {
-        msg.style.color = "var(--green)";
-        msg.innerText = `🎉 ${times}連中 ${hitCount}個当選！（運営へ自動通知済み・持ち物からも申請可）`;
-      } else {
-        msg.style.color = "var(--red)";
-        msg.innerText = `💀 ${times}連すべてハズレでした...`;
-      }
+    let hasGlow = false;
+    for (const k in pegGlows) {
+      pegGlows[k] -= 0.05;
+      if (pegGlows[k] <= 0) delete pegGlows[k];
+      else hasGlow = true;
+    }
+    for (const k in bucketFlash) {
+      bucketFlash[k] -= 0.04;
+      if (bucketFlash[k] <= 0) delete bucketFlash[k];
+      else hasGlow = true;
+    }
 
-      isPullingGacha = false;
-      setPullButtonsDisabled(false);
-    }, 850);
-  }
+    drawBallBoard();
 
-  async function claimSingleItem(label) {
-    const inv = loadInventory();
-    const count = inv[label] || 0;
-    if (count <= 0) return;
-
-    const msg = document.getElementById("gacha-msg");
-    const payload = `━━━━━━━━━━━━━━\n**🎁 RPGガチャ景品 受取申請**\n👤 MCID: \`${me}\`\n🎒 アイテム: **${label} × ${count}**\n━━━━━━━━━━━━━━`;
-    const ok = await notifyDiscord(payload);
-    if (ok) {
-      delete inv[label];
-      saveInventory(inv);
-      msg.style.color = "var(--green)";
-      msg.innerText = `✅ 「${label} × ${count}」の受取申請を運営に送信しました！`;
+    if (activeBalls.length > 0 || hasGlow) {
+      requestAnimationFrame(updateBallLoop);
     } else {
-      msg.style.color = "var(--gold)";
-      msg.innerText = "⚠️ Webhook URLが未設定か送信に失敗しました";
+      animRunning = false;
     }
   }
 
-  async function claimAllItems() {
-    const inv = loadInventory();
-    const entries = Object.entries(inv).filter(([, count]) => count > 0);
-    const msg = document.getElementById("gacha-msg");
-    if (entries.length === 0) {
+  async function onBallLanded(b) {
+    bucketFlash[b.bucketIdx] = 1.0;
+    playPocketWinSound(b.mult);
+
+    if (b.payout > 0) {
+      await updateCloudBalance(b.payout, "ball_win", `ボールドロップ(${b.risk}) ${b.mult}倍入賞`);
+    }
+
+    const wrap = document.getElementById("ball-board-wrap");
+    const msg = document.getElementById("ball-msg");
+    if (b.mult >= 12) {
+      wrap.classList.add("big-win-glow");
+      setTimeout(() => wrap.classList.remove("big-win-glow"), 900);
+      msg.style.color = "#fde047";
+      msg.innerText = `🎊 超激アツ ${b.mult}倍 ポケット入賞！！ +${b.payout.toLocaleString()} n 獲得！！`;
+    } else if (b.mult >= 1) {
+      msg.style.color = "var(--green)";
+      msg.innerText = `✨ ${b.mult}倍 入賞！ +${b.payout.toLocaleString()} n 獲得！`;
+    } else {
       msg.style.color = "var(--muted)";
-      msg.innerText = "申請できるアイテムがありません";
-      return;
+      msg.innerText = `🔮 ${b.mult}倍（払い戻し: ${b.payout.toLocaleString()} n）`;
     }
 
-    const listText = entries.map(([label, count]) => `・**${label}** × ${count}`).join("\n");
-    const payload = `━━━━━━━━━━━━━━\n**🎁 RPGガチャ景品 一括受取申請**\n👤 MCID: \`${me}\`\n${listText}\n━━━━━━━━━━━━━━`;
-    const ok = await notifyDiscord(payload);
-    if (ok) {
-      saveInventory({});
-      msg.style.color = "var(--green)";
-      msg.innerText = "✅ すべての獲得アイテムの受取申請を運営に送信しました！";
-    } else {
-      msg.style.color = "var(--gold)";
-      msg.innerText = "⚠️ Webhook URLが未設定か送信に失敗しました";
+    const hist = document.getElementById("ball-history");
+    const chip = document.createElement("span");
+    chip.className = "mult-chip" + (b.mult >= 12 ? " jackpot" : (b.mult >= 1 ? " win" : ""));
+    chip.innerText = `${b.mult}x`;
+    hist.prepend(chip);
+    while (hist.children.length > 14) {
+      hist.removeChild(hist.lastChild);
     }
   }
 
+  function drawBallBoard() {
+    const canvas = document.getElementById("ball-canvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width;
+    const H = canvas.height;
+
+    ctx.clearRect(0, 0, W, H);
+
+    for (let r = 0; r < BALL_ROWS; r++) {
+      const pinsInRow = r + 3;
+      for (let c = 0; c < pinsInRow; c++) {
+        const pos = getPegCoords(r, c, W);
+        const glow = pegGlows[`${r}-${c}`] || 0;
+
+        if (glow > 0) {
+          ctx.beginPath();
+          ctx.arc(pos.x, pos.y, 8 + glow * 4, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(245, 185, 66, ${glow * 0.45})`;
+          ctx.fill();
+        }
+
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, 3.8, 0, Math.PI * 2);
+        ctx.fillStyle = glow > 0 ? "#fde047" : "#94a3b8";
+        ctx.fill();
+      }
+    }
+
+    const table = RISK_TABLES[ballRisk];
+    for (let i = 0; i < table.length; i++) {
+      const mult = table[i];
+      const box = getBucketCoords(i, W);
+      const flash = bucketFlash[i] || 0;
+
+      let bg = "#1e293b";
+      let border = "#475569";
+      let textCol = "#cbd5e1";
+
+      if (mult >= 12) {
+        bg = "#451a03";
+        border = "#f59e0b";
+        textCol = "#fde047";
+      } else if (mult >= 2) {
+        bg = "#3b0764";
+        border = "#a855f7";
+        textCol = "#e9d5ff";
+      } else if (mult >= 1) {
+        bg = "#064e3b";
+        border = "#10b981";
+        textCol = "#6ee7b7";
+      }
+
+      const offsetY = flash * 4;
+      ctx.fillStyle = flash > 0 ? "#facc15" : bg;
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1.5;
+
+      ctx.beginPath();
+      ctx.roundRect(box.x, box.y + offsetY, box.w, box.h, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = flash > 0 ? "#111" : textCol;
+      ctx.font = "900 10px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(`${mult}x`, box.centerX, box.y + box.h / 2 + offsetY);
+    }
+
+    for (const b of activeBalls) {
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, 6.5, 0, Math.PI * 2);
+      ctx.fillStyle = b.color;
+      ctx.shadowColor = b.color;
+      ctx.shadowBlur = 12;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      ctx.beginPath();
+      ctx.arc(b.x - 2, b.y - 2, 2.2, 0, Math.PI * 2);
+      ctx.fillStyle = "#fff";
+      ctx.fill();
+    }
+  }
+
+  // ==========================================
   // 🏆 ランキング読み込み
+  // ==========================================
   async function loadRanking() {
     const box = document.getElementById("rank-list");
     box.innerHTML = "<div style='text-align:center; color:var(--muted); padding:16px;'>読み込み中...</div>";
@@ -1830,43 +1926,87 @@
     }
   }
 
+  // ==========================================
+  // 👑 管理画面：プレイヤー別管理＆収支ログ・RTP分析
+  // ==========================================
+  function selectAdminPlayer(mcid) {
+    document.getElementById("adm-target").value = mcid;
+    const sel = document.getElementById("log-player-filter");
+    if (sel) {
+      sel.value = mcid;
+      loadCasinoLogs();
+    }
+  }
+
   async function loadAllUsers() {
     const box = document.getElementById("adm-user-list");
+    const sel = document.getElementById("log-player-filter");
+    const prevSelected = sel ? sel.value : "ALL";
     box.innerHTML = "<div style='text-align:center; color:var(--muted); padding:10px;'>読み込み中...</div>";
     try {
       const { data, error } = await sb.from("casino_users").select("mcid, balance").order("balance", { ascending: false });
       if (error) { box.innerHTML = `<div style='color:var(--red); text-align:center;'>❌ DBエラー: ${error.message}</div>`; return; }
       if (!data || data.length === 0) { box.innerHTML = "<div style='color:var(--muted); text-align:center;'>ユーザーデータがありません</div>"; return; }
+
       box.innerHTML = data.map(u => `
-        <div class="user-row" onclick="document.getElementById('adm-target').value='${u.mcid}'">
+        <div class="user-row" onclick="selectAdminPlayer('${u.mcid}')">
           <span>👤 <strong>${u.mcid}</strong></span>
           <span style="color:var(--green);">${Number(u.balance).toLocaleString()} n</span>
         </div>
       `).join("");
+
+      if (sel) {
+        sel.innerHTML = `<option value="ALL">👥 全プレイヤー表示（最新200件）</option>` +
+          data.map(u => `<option value="${u.mcid}">👤 ${u.mcid}（現在: ${Number(u.balance).toLocaleString()} n）</option>`).join("");
+        sel.value = data.some(u => u.mcid === prevSelected) ? prevSelected : "ALL";
+      }
     } catch (e) {
       box.innerHTML = `<div style='color:var(--red); text-align:center;'>❌ 通信エラー: ${e.message}</div>`;
     }
   }
 
-  // 📜 全プレイヤー収支ログ読み込み＆CSVダウンロード
   let cachedLogs = [];
   async function loadCasinoLogs() {
     const box = document.getElementById("adm-log-list");
+    const sel = document.getElementById("log-player-filter");
+    const targetPlayer = sel ? sel.value : "ALL";
     box.innerHTML = "<div style='text-align:center; color:var(--muted); padding:10px;'>ログ読み込み中...</div>";
+
     try {
-      const { data, error } = await sb
+      let query = sb
         .from("casino_logs")
         .select("*")
         .order("id", { ascending: false })
-        .limit(100);
+        .limit(200);
 
+      if (targetPlayer && targetPlayer !== "ALL") {
+        query = query.eq("mcid", targetPlayer);
+      }
+
+      const { data, error } = await query;
       if (error) {
-        box.innerHTML = `<div style='color:var(--red); text-align:center; padding:8px;'>⚠️ ログテーブル未作成（SQLを実行してください）: ${error.message}</div>`;
+        box.innerHTML = `<div style='color:var(--red); text-align:center; padding:8px;'>⚠️ エラー: ${error.message}</div>`;
         return;
       }
+
       cachedLogs = data || [];
+      let totalSpent = 0;
+      let totalEarned = 0;
+      cachedLogs.forEach(l => {
+        const d = Number(l.diff);
+        if (d < 0 && l.action_type !== "admin_edit" && l.action_type !== "withdraw") totalSpent += Math.abs(d);
+        if (d > 0 && l.action_type !== "admin_edit") totalEarned += d;
+      });
+
+      document.getElementById("sum-count").innerText = cachedLogs.length.toLocaleString();
+      document.getElementById("sum-spent").innerText = totalSpent.toLocaleString();
+      document.getElementById("sum-earned").innerText = totalEarned.toLocaleString();
+      document.getElementById("sum-rtp").innerText = totalSpent > 0
+        ? `${((totalEarned / totalSpent) * 100).toFixed(1)}%`
+        : "-";
+
       if (cachedLogs.length === 0) {
-        box.innerHTML = "<div style='color:var(--muted); text-align:center; padding:10px;'>まだログがありません</div>";
+        box.innerHTML = `<div style='color:var(--muted); text-align:center; padding:10px;'>${targetPlayer === "ALL" ? "まだログがありません" : `${targetPlayer} のログはまだありません`}</div>`;
         return;
       }
 
@@ -1894,6 +2034,8 @@
 
   function downloadLogsCsv() {
     if (!cachedLogs || cachedLogs.length === 0) return;
+    const sel = document.getElementById("log-player-filter");
+    const targetPlayer = (sel && sel.value !== "ALL") ? sel.value : "all";
     const header = "ID,日時,MCID,種類,変動額,変動後残高,メモ\n";
     const rows = cachedLogs.map(l => {
       const dt = new Date(l.created_at).toISOString().replace("T", " ").slice(0, 19);
@@ -1904,7 +2046,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `casino_logs_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `casino_logs_${targetPlayer}_${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -1927,6 +2069,9 @@
     await loadCasinoLogs();
   }
 
+  // ==========================================
+  // 📩 Discord Webhook 通知（入出金申請）
+  // ==========================================
   async function notifyDiscord(text) {
     if (!DISCORD_WEBHOOK_URL) return false;
     try {
@@ -1971,7 +2116,13 @@
     btn.disabled = false;
   }
 
-  if (me) startApp();
+  window.onload = function () {
+    if (me) {
+      startApp();
+    } else {
+      drawBallBoard();
+    }
+  };
 </script>
 </body>
 </html>
